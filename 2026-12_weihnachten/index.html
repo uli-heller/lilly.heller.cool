@@ -1,111 +1,66 @@
 <!DOCTYPE html>
-<html lang="de" data-theme="light">
+<html lang="de">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Interaktives Quiz</title>
-  <!-- Pico.css sorgt automatisch für ein hübsches, modernes Layout -->
-  <link rel="stylesheet" href="https://jsdelivr.net">
-  <!-- Marked.js wandelt Markdown in HTML um -->
-  <script src="https://jsdelivr.net"></script>
   <style>
-    body {
-      max-width: 800px;
-      margin: 0 auto;
-      padding: 2rem 1rem;
-    }
-    .quiz-card {
-      padding: 2rem;
-      border-radius: 12px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-      background: var(--pico-card-background-color);
-    }
-    .content-area img {
-      max-width: 100%;
-      height: auto;
-      border-radius: 8px;
-      margin: 1rem 0;
-      display: block;
-    }
-    .feedback {
-      padding: 1rem;
-      border-radius: 8px;
-      margin-top: 1rem;
-      display: none;
-    }
-    .feedback.error {
-      background-color: #fee2e2;
-      color: #991b1b;
-      border: 1px solid #f87171;
-    }
-    .feedback.success {
-      background-color: #dcfce7;
-      color: #166534;
-      border: 1px solid #4ade80;
-    }
-    .hint-box {
-      background-color: #fef9c3;
-      color: #854d0e;
-      border: 1px solid #facc15;
-      padding: 0.8rem 1rem;
-      border-radius: 8px;
-      margin-top: 0.8rem;
-      display: none;
-    }
-    .progress-info {
-      font-size: 0.9rem;
-      color: var(--pico-muted-color);
-      margin-bottom: 0.5rem;
-      display: flex;
-      justify-content: space-between;
-    }
-    .button-group {
-      display: flex;
-      gap: 0.5rem;
-      margin-top: 1rem;
-    }
+    :root { --primary: #2563eb; --primary-hover: #1d4ed8; --bg: #f8fafc; --card-bg: #ffffff; --text: #1e293b; --muted: #64748b; --border: #e2e8f0; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; max-width: 780px; margin: 0 auto; padding: 2rem 1rem; }
+    .progress-wrapper { margin-bottom: 1.5rem; }
+    .progress-info { display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--muted); margin-bottom: 0.4rem; font-weight: 600; }
+    .progress-track { width: 100%; height: 10px; background: var(--border); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.3s ease; }
+    .quiz-card { background: var(--card-bg); padding: 2rem; border-radius: 14px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid var(--border); }
+    .content-area h1, .content-area h2, .content-area h3 { margin-top: 0; color: #0f172a; }
+    .content-area img { max-width: 100%; height: auto; border-radius: 8px; margin: 1rem 0; display: block; }
+    .content-area ul { padding-left: 1.4rem; }
+    hr { border: 0; border-top: 1px solid var(--border); margin: 1.8rem 0; }
+    h4 { margin: 0 0 1rem 0; font-size: 1.15rem; }
+    input[type="text"] { width: 100%; padding: 0.75rem 1rem; font-size: 1rem; border: 2px solid var(--border); border-radius: 8px; outline: none; }
+    input[type="text"]:focus { border-color: var(--primary); }
+    input[type="text"]:disabled { background: #f1f5f9; color: var(--muted); }
+    .button-group { display: flex; gap: 0.75rem; margin-top: 1rem; flex-wrap: wrap; }
+    button { padding: 0.7rem 1.3rem; font-size: 1rem; font-weight: 600; border-radius: 8px; border: none; cursor: pointer; background: var(--primary); color: #fff; }
+    button:hover { background: var(--primary-hover); }
+    button.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    button.secondary:hover { background: #f1f5f9; }
+    .feedback { padding: 0.9rem 1rem; border-radius: 8px; margin-top: 1rem; display: none; font-weight: 500; }
+    .feedback.error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .feedback.success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .hint-box { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; padding: 0.9rem 1rem; border-radius: 8px; margin-top: 0.8rem; display: none; }
   </style>
 </head>
 <body>
 
   <main>
-    <!-- Fortschrittsanzeige -->
-    <div id="progress-container">
+    <div class="progress-wrapper">
       <div class="progress-info">
         <span id="step-counter">Seite 1 von 3</span>
         <span id="step-percent">0%</span>
       </div>
-      <progress id="progress-bar" value="0" max="100"></progress>
+      <div class="progress-track"><div class="progress-fill" id="progress-bar"></div></div>
     </div>
 
-    <!-- Hauptkarte für Text, Bild und Frage -->
     <article class="quiz-card" id="quiz-container">
-      <!-- Oberer Bereich: Markdown-Text und Grafiken -->
       <div id="markdown-content" class="content-area"></div>
-      
       <hr>
-
-      <!-- Unterer Bereich: Fragestellung & Eingabe -->
-      <div id="question-area">
+      <div>
         <h4 id="question-text"></h4>
         <form id="quiz-form">
           <input type="text" id="answer-input" placeholder="Deine Antwort hier eingeben..." required autocomplete="off">
           <div class="button-group">
             <button type="submit" id="check-btn">Antwort prüfen</button>
-            <button type="button" id="hint-btn" class="secondary outline" style="display: none;">💡 Hilfestellung anzeigen</button>
+            <button type="button" id="hint-btn" class="secondary" style="display: none;">💡 Hilfestellung anzeigen</button>
           </div>
         </form>
-
-        <!-- Rückmeldungen & Tipps -->
         <div id="feedback-box" class="feedback"></div>
         <div id="hint-box" class="hint-box"></div>
-
-        <!-- Weiter-Button (erscheint erst bei richtiger Antwort) -->
         <button id="next-btn" style="display: none; margin-top: 1.5rem; width: 100%;">Weiter zur nächsten Seite ➔</button>
       </div>
     </article>
 
-    <!-- Abschlussbildschirm -->
     <article class="quiz-card" id="end-screen" style="display: none; text-align: center;">
       <h2>🎉 Herzlichen Glückwunsch!</h2>
       <p>Du hast alle Aufgaben erfolgreich gelöst und das Quiz abgeschlossen.</p>
@@ -114,30 +69,25 @@
   </main>
 
   <script>
-    // =====================================================================
-    // HIER DEINE QUIZ-INHALTE EINTRAGEN (Markdown & HTML sind möglich!)
-    // =====================================================================
+    // ================= HIER QUIZ-INHALTE EINTRAGEN =================
     const quizData = [
       {
-        // Nutze Backticks (`) für mehrzeiligen Markdown-Text
         inhalt: `
 ## Willkommen zur ersten Station!
-Hier steht dein einführender Text. Du kannst **fett**, *kursiv* oder Listen nutzen.
+Hier steht dein Text. Du kannst **fett**, *kursiv* oder Listen nutzen:
+- Erster Punkt
+- Zweiter Punkt
 
-![Beispielbild](https://unsplash.com)
-
-Schau dir das Bild genau an und lies den Text aufmerksam durch.
+Bilder bindest du so ein: \`![Alt-Text](bilder/grafik1.png)\`
         `,
-        frage: "Welches Element bedeckt auf dem Bild den größten Teil des Bodens?",
-        antwort: "Sand", // Groß-/Kleinschreibung wird ignoriert
-        tipp: "Es ist hell, feinkörnig und man findet es am Strand." // Optional: leer lassen ("") wenn kein Tipp gewünscht ist
+        frage: "Welches Wort wird im Text oben fett dargestellt?",
+        antwort: "fett",
+        tipp: "Schau dir den zweiten Satz genau an."
       },
       {
         inhalt: `
-## Zweite Station: Ein bisschen Mathematik
-Auch eingebettetes HTML funktioniert problemlos, falls du mal etwas Spezielles brauchst.
-
-<div style="background: #f1f5f9; padding: 1rem; border-radius: 6px; color: #0f172a;">
+## Zweite Station: Mathematik
+<div style="background: #f1f5f9; padding: 1rem; border-radius: 8px;">
   <strong>Merksatz:</strong> Punkt- vor Strichrechnung!
 </div>
         `,
@@ -148,115 +98,100 @@ Auch eingebettetes HTML funktioniert problemlos, falls du mal etwas Spezielles b
       {
         inhalt: `
 ## Letzte Station: Fast geschafft!
-Hier kannst du eine weitere Grafik (z. B. lokal aus einem Ordner wie \`bilder/grafik1.png\`) einbinden.
+Noch eine letzte Frage zum Abschluss.
         `,
         frage: "Wie heißt die Hauptstadt von Deutschland?",
         antwort: "Berlin",
-        tipp: "" // Kein Tipp auf dieser Seite -> Button erscheint bei Fehlern nicht
+        tipp: ""
       }
     ];
-    // =====================================================================
-    // AB HIER BEGINNT DIE PROGRAMMLOGIK (NICHTS ÄNDERN NÖTIG)
-    // =====================================================================
+
+    // ================= PROGRAMMLOGIK =================
+    function mdToHtml(md) {
+      let html = md.trim()
+        .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">')
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>')
+        .replace(/^### (.*$)/gim, '<h3>$1</h3>')
+        .replace(/^## (.*$)/gim, '<h2>$1</h2>')
+        .replace(/^# (.*$)/gim, '<h1>$1</h1>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.*?)\*/g, '<em>$1</em>')
+        .replace(/`([^`]+)`/g, '<code style="background:#f1f5f9;padding:2px 5px;border-radius:4px;">$1</code>')
+        .replace(/^\s*[-*] (.*$)/gim, '<li>$1</li>')
+        .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+      return html.split(/\n\n+/).map(b => b.trim().startsWith('<') ? b : `<p>${b.replace(/\n/g, '<br>')}</p>`).join('\n');
+    }
 
     let currentStep = 0;
-
-    const markdownContent = document.getElementById("markdown-content");
-    const questionText = document.getElementById("question-text");
-    const answerInput = document.getElementById("answer-input");
-    const quizForm = document.getElementById("quiz-form");
-    const feedbackBox = document.getElementById("feedback-box");
-    const hintBtn = document.getElementById("hint-btn");
-    const hintBox = document.getElementById("hint-box");
-    const nextBtn = document.getElementById("next-btn");
-    const checkBtn = document.getElementById("check-btn");
-    const stepCounter = document.getElementById("step-counter");
-    const stepPercent = document.getElementById("step-percent");
-    const progressBar = document.getElementById("progress-bar");
+    const el = id => document.getElementById(id);
 
     function loadStep(index) {
       const data = quizData[index];
-      
-      // Fortschritt aktualisieren
-      const percent = Math.round((index / quizData.length) * 100);
-      stepCounter.textContent = `Seite ${index + 1} von ${quizData.length}`;
-      stepPercent.textContent = `${percent}%`;
-      progressBar.value = percent;
-
-      // Markdown in HTML umwandeln und anzeigen
-      markdownContent.innerHTML = marked.parse(data.inhalt);
-      questionText.textContent = data.frage;
-
-      // Felder zurücksetzen
-      answerInput.value = "";
-      answerInput.disabled = false;
-      checkBtn.style.display = "inline-block";
-      nextBtn.style.display = "none";
-      feedbackBox.style.display = "none";
-      hintBox.style.display = "none";
-      hintBtn.style.display = "none";
-      answerInput.focus();
+      const pct = Math.round((index / quizData.length) * 100);
+      el("step-counter").textContent = `Seite ${index + 1} von ${quizData.length}`;
+      el("step-percent").textContent = `${pct}%`;
+      el("progress-bar").style.width = `${pct}%`;
+      el("markdown-content").innerHTML = mdToHtml(data.inhalt);
+      el("question-text").textContent = data.frage;
+      el("answer-input").value = "";
+      el("answer-input").disabled = false;
+      el("check-btn").style.display = "inline-block";
+      el("next-btn").style.display = "none";
+      el("feedback-box").style.display = "none";
+      el("hint-box").style.display = "none";
+      el("hint-btn").style.display = "none";
+      el("answer-input").focus();
     }
 
-    quizForm.addEventListener("submit", function(e) {
+    el("quiz-form").addEventListener("submit", e => {
       e.preventDefault();
-      const userAnswer = answerInput.value.trim().toLowerCase();
-      const correctAnswer = quizData[currentStep].antwort.trim().toLowerCase();
-      const currentTip = quizData[currentStep].tipp;
+      const userVal = el("answer-input").value.trim().toLowerCase();
+      const rightVal = quizData[currentStep].antwort.trim().toLowerCase();
+      const tip = quizData[currentStep].tipp;
 
-      if (userAnswer === correctAnswer) {
-        // Richtig!
-        feedbackBox.textContent = "✅ Richtig! Gut gemacht.";
-        feedbackBox.className = "feedback success";
-        feedbackBox.style.display = "block";
-        hintBox.style.display = "none";
-        hintBtn.style.display = "none";
-        
-        answerInput.disabled = true;
-        checkBtn.style.display = "none";
-        nextBtn.style.display = "block";
-        nextBtn.focus();
+      if (userVal === rightVal) {
+        el("feedback-box").textContent = "✅ Richtig! Gut gemacht.";
+        el("feedback-box").className = "feedback success";
+        el("feedback-box").style.display = "block";
+        el("hint-box").style.display = "none";
+        el("hint-btn").style.display = "none";
+        el("answer-input").disabled = true;
+        el("check-btn").style.display = "none";
+        el("next-btn").style.display = "block";
+        el("next-btn").focus();
       } else {
-        // Falsch!
-        feedbackBox.textContent = "❌ Das ist leider nicht richtig. Versuche es noch einmal!";
-        feedbackBox.className = "feedback error";
-        feedbackBox.style.display = "block";
-
-        // Tipp-Button nur anzeigen, wenn ein Tipp hinterlegt ist
-        if (currentTip && currentTip.trim() !== "") {
-          hintBtn.style.display = "inline-block";
-        }
+        el("feedback-box").textContent = "❌ Das ist leider nicht richtig. Versuche es noch einmal!";
+        el("feedback-box").className = "feedback error";
+        el("feedback-box").style.display = "block";
+        if (tip && tip.trim() !== "") el("hint-btn").style.display = "inline-block";
       }
     });
 
-    hintBtn.addEventListener("click", function() {
-      hintBox.innerHTML = `<strong>💡 Tipp:</strong> ${quizData[currentStep].tipp}`;
-      hintBox.style.display = "block";
+    el("hint-btn").addEventListener("click", () => {
+      el("hint-box").innerHTML = `<strong>💡 Tipp:</strong> ${quizData[currentStep].tipp}`;
+      el("hint-box").style.display = "block";
     });
 
-    nextBtn.addEventListener("click", function() {
+    el("next-btn").addEventListener("click", () => {
       currentStep++;
       if (currentStep < quizData.length) {
         loadStep(currentStep);
       } else {
-        // Quiz beendet
-        progressBar.value = 100;
-        stepPercent.textContent = "100%";
-        document.getElementById("quiz-container").style.display = "none";
-        document.getElementById("end-screen").style.display = "block";
+        el("progress-bar").style.width = "100%";
+        el("step-percent").textContent = "100%";
+        el("quiz-container").style.display = "none";
+        el("end-screen").style.display = "block";
       }
     });
 
     function restartQuiz() {
       currentStep = 0;
-      document.getElementById("end-screen").style.display = "none";
-      document.getElementById("quiz-container").style.display = "block";
+      el("end-screen").style.display = "none";
+      el("quiz-container").style.display = "block";
       loadStep(0);
     }
 
-    // Start
     loadStep(0);
   </script>
-
 </body>
 </html>
