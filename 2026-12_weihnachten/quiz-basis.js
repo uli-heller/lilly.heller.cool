@@ -295,6 +295,7 @@
   }
 
   let currentStep = 0, currentAttempts = [], allResults = [];
+  let sendQueue = Promise.resolve();
   const el = id => document.getElementById(id);
 
   function loadStep(index) {
@@ -375,6 +376,30 @@
     });
   }
 
+  function createPayload() {
+    return {
+      abgeschlossenAm: new Date().toISOString(),
+      ergebnisse: JSON.parse(JSON.stringify(allResults))
+    };
+  }
+
+  async function postResults(payload) {
+    const res = await fetch(POST_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  }
+
+  function saveIntermediateResults() {
+    if (typeof POST_NACH_JEDER_FRAGE === "undefined" || !POST_NACH_JEDER_FRAGE) return;
+    const payload = createPayload();
+    sendQueue = sendQueue
+      .then(() => postResults(payload))
+      .catch(err => console.error("POST-Fehler beim Zwischenspeichern:", err, payload));
+  }
+
   function goNext() {
     currentStep++;
     if (currentStep < quizData.length) loadStep(currentStep);
@@ -392,12 +417,14 @@
 
     if (!data.mussRichtigSein) {
       recordStepResult(userVal, isCorrect);
+      saveIntermediateResults();
       goNext();
       return;
     }
 
     if (isCorrect) {
       recordStepResult(userVal, true);
+      saveIntermediateResults();
       el("feedback-box").textContent = "✅ Richtig! Gut gemacht.";
       el("feedback-box").className = "feedback success";
       el("feedback-box").style.display = "block";
@@ -435,15 +462,11 @@
     const statusEl = el("submit-status");
     statusEl.className = "status-box status-sending";
     statusEl.textContent = "Antworten werden übermittelt...";
-    const payload = { abgeschlossenAm: new Date().toISOString(), ergebnisse: allResults };
+    const payload = createPayload();
 
     try {
-      const res = await fetch(POST_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await sendQueue;
+      await postResults(payload);
       statusEl.className = "status-box status-ok";
       statusEl.textContent = "✅ Deine Antworten wurden erfolgreich gespeichert!";
     } catch (err) {
