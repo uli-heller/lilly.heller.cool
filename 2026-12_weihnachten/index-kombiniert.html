@@ -10,7 +10,8 @@
 <body>
   <!-- Hier werden ausschließlich die quiz-spezifischen Daten gepflegt. -->
   <script>
-    const POST_URL = "https://deine-domain.de";
+    const QUIZ_ID = "beispielquiz";
+    const POST_URL = "/api/ergebnisse";
     // true: nach jeder beantworteten Frage alle bisherigen Ergebnisse senden.
     // Der vollständige Datensatz wird am Ende in jedem Fall erneut gesendet.
     const POST_NACH_JEDER_FRAGE = false;

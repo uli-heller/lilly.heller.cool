@@ -93,6 +93,17 @@
         font-size: 1.15rem;
       }
 
+      label {
+        display: block;
+        margin-bottom: 0.4rem;
+        font-weight: 600;
+      }
+
+      #login-form button {
+        width: 100%;
+        margin-top: 1rem;
+      }
+
       input[type="text"],
       select {
         width: 100%;
@@ -235,47 +246,58 @@
 
   document.body.insertAdjacentHTML("afterbegin", `
     <main>
-      <div class="progress-wrapper">
-        <div class="progress-info">
-          <span id="step-counter">Seite 1 von ${quizData.length}</span>
-          <span id="step-percent">0%</span>
+      <article class="quiz-card" id="login-screen">
+        <h2>Anmeldung</h2>
+        <p>Bitte gib deine Nutzerkennung ein, bevor du das Quiz startest.</p>
+        <form id="login-form">
+          <label for="user-id">Nutzerkennung</label>
+          <input type="text" id="user-id" placeholder="z. B. teilnehmer-01" required maxlength="100" autocomplete="username">
+          <button type="submit">Quiz starten ➔</button>
+        </form>
+      </article>
+      <div id="quiz-area" style="display: none;">
+        <div class="progress-wrapper">
+          <div class="progress-info">
+            <span id="step-counter">Seite 1 von ${quizData.length}</span>
+            <span id="step-percent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-bar"></div>
+          </div>
         </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="progress-bar"></div>
-        </div>
-      </div>
-      <article class="quiz-card" id="quiz-container">
-        <div id="markdown-content" class="content-area"></div>
-        <hr>
-        <div>
-          <h4 id="question-text"></h4>
-          <form id="quiz-form">
-            <input type="text" id="answer-input" placeholder="Deine Antwort hier eingeben..." required autocomplete="off">
-            <select id="answer-select" style="display: none;" disabled></select>
-            <div id="scale-container" style="display: none;">
-              <div class="scale-value"><output id="scale-value" for="answer-scale">50</output></div>
-              <input type="range" id="answer-scale" min="0" max="100" value="50" disabled>
-              <div class="scale-labels">
-                <span id="scale-min-label">0</span>
-                <span id="scale-max-label">100</span>
+        <article class="quiz-card" id="quiz-container">
+          <div id="markdown-content" class="content-area"></div>
+          <hr>
+          <div>
+            <h4 id="question-text"></h4>
+            <form id="quiz-form">
+              <input type="text" id="answer-input" placeholder="Deine Antwort hier eingeben..." required autocomplete="off">
+              <select id="answer-select" style="display: none;" disabled></select>
+              <div id="scale-container" style="display: none;">
+                <div class="scale-value"><output id="scale-value" for="answer-scale">50</output></div>
+                <input type="range" id="answer-scale" min="0" max="100" value="50" disabled>
+                <div class="scale-labels">
+                  <span id="scale-min-label">0</span>
+                  <span id="scale-max-label">100</span>
+                </div>
               </div>
-            </div>
-            <div class="button-group">
-              <button type="submit" id="action-btn">Antwort prüfen</button>
-              <button type="button" id="hint-btn" class="secondary" style="display: none;">💡 Hilfestellung anzeigen</button>
-            </div>
-          </form>
-          <div id="feedback-box" class="feedback"></div>
-          <div id="hint-box" class="hint-box"></div>
-          <button id="next-btn" style="display: none; margin-top: 1.5rem; width: 100%;">Weiter zur nächsten Seite ➔</button>
-        </div>
-      </article>
-      <article class="quiz-card" id="end-screen" style="display: none; text-align: center;">
-        <h2>🎉 Vielen Dank!</h2>
-        <p>Du hast alle Stationen abgeschlossen.</p>
-        <div id="submit-status" class="status-box status-sending">Daten werden übermittelt...</div>
-        <button id="restart-btn" style="margin-top: 1rem;">Neu starten</button>
-      </article>
+              <div class="button-group">
+                <button type="submit" id="action-btn">Antwort prüfen</button>
+                <button type="button" id="hint-btn" class="secondary" style="display: none;">💡 Hilfestellung anzeigen</button>
+              </div>
+            </form>
+            <div id="feedback-box" class="feedback"></div>
+            <div id="hint-box" class="hint-box"></div>
+            <button id="next-btn" style="display: none; margin-top: 1.5rem; width: 100%;">Weiter zur nächsten Seite ➔</button>
+          </div>
+        </article>
+        <article class="quiz-card" id="end-screen" style="display: none; text-align: center;">
+          <h2>🎉 Vielen Dank!</h2>
+          <p>Du hast alle Stationen abgeschlossen.</p>
+          <div id="submit-status" class="status-box status-sending">Daten werden übermittelt...</div>
+          <button id="restart-btn" style="margin-top: 1rem;">Neu starten</button>
+        </article>
+      </div>
     </main>
   `);
 
@@ -295,6 +317,7 @@
   }
 
   let currentStep = 0, currentAttempts = [], allResults = [];
+  let currentUser = "";
   let sendQueue = Promise.resolve();
   const el = id => document.getElementById(id);
 
@@ -378,6 +401,8 @@
 
   function createPayload() {
     return {
+      quizId: QUIZ_ID,
+      nutzerkennung: currentUser,
       abgeschlossenAm: new Date().toISOString(),
       ergebnisse: JSON.parse(JSON.stringify(allResults))
     };
@@ -405,6 +430,15 @@
     if (currentStep < quizData.length) loadStep(currentStep);
     else finishQuiz();
   }
+
+  el("login-form").addEventListener("submit", e => {
+    e.preventDefault();
+    currentUser = el("user-id").value.trim();
+    if (!currentUser) return;
+    el("login-screen").style.display = "none";
+    el("quiz-area").style.display = "block";
+    loadStep(0);
+  });
 
   el("quiz-form").addEventListener("submit", e => {
     e.preventDefault();
@@ -485,5 +519,4 @@
   }
 
   el("restart-btn").addEventListener("click", restartQuiz);
-  loadStep(0);
 })();
