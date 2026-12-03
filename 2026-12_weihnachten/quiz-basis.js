@@ -93,20 +93,25 @@
         font-size: 1.15rem;
       }
 
-      input[type="text"] {
+      input[type="text"],
+      select {
         width: 100%;
         padding: 0.75rem 1rem;
         font-size: 1rem;
         border: 2px solid var(--border);
         border-radius: 8px;
         outline: none;
+        background: var(--card-bg);
+        color: var(--text);
       }
 
-      input[type="text"]:focus {
+      input[type="text"]:focus,
+      select:focus {
         border-color: var(--primary);
       }
 
-      input[type="text"]:disabled {
+      input[type="text"]:disabled,
+      select:disabled {
         background: #f1f5f9;
         color: var(--muted);
       }
@@ -215,6 +220,7 @@
           <h4 id="question-text"></h4>
           <form id="quiz-form">
             <input type="text" id="answer-input" placeholder="Deine Antwort hier eingeben..." required autocomplete="off">
+            <select id="answer-select" style="display: none;" disabled></select>
             <div class="button-group">
               <button type="submit" id="action-btn">Antwort prüfen</button>
               <button type="button" id="hint-btn" class="secondary" style="display: none;">💡 Hilfestellung anzeigen</button>
@@ -255,14 +261,36 @@
   function loadStep(index) {
     const data = quizData[index];
     const pct = Math.round((index / quizData.length) * 100);
+    const isSelection = data.typ === "auswahl";
+    const answerInput = el("answer-input");
+    const answerSelect = el("answer-select");
     currentAttempts = [];
     el("step-counter").textContent = `Seite ${index + 1} von ${quizData.length}`;
     el("step-percent").textContent = `${pct}%`;
     el("progress-bar").style.width = `${pct}%`;
     el("markdown-content").innerHTML = mdToHtml(data.inhalt);
     el("question-text").textContent = data.frage;
-    el("answer-input").value = "";
-    el("answer-input").disabled = false;
+
+    answerInput.value = "";
+    answerInput.style.display = isSelection ? "none" : "block";
+    answerInput.required = !isSelection;
+    answerInput.disabled = isSelection;
+    answerSelect.style.display = isSelection ? "block" : "none";
+    answerSelect.required = isSelection;
+    answerSelect.disabled = !isSelection;
+    answerSelect.replaceChildren();
+
+    if (isSelection) {
+      const placeholder = new Option("Bitte auswählen …", "");
+      placeholder.disabled = true;
+      placeholder.selected = true;
+      answerSelect.add(placeholder);
+      for (const option of data.optionen || []) {
+        answerSelect.add(new Option(option, option));
+      }
+      answerSelect.value = "";
+    }
+
     el("feedback-box").style.display = "none";
     el("hint-box").style.display = "none";
     el("next-btn").style.display = "none";
@@ -275,7 +303,7 @@
       el("action-btn").style.display = "inline-block";
       el("hint-btn").style.display = (data.tipp && data.tipp.trim() !== "") ? "inline-block" : "none";
     }
-    el("answer-input").focus();
+    (isSelection ? answerSelect : answerInput).focus();
   }
 
   function recordStepResult(finalVal, isCorrect) {
@@ -299,7 +327,8 @@
   el("quiz-form").addEventListener("submit", e => {
     e.preventDefault();
     const data = quizData[currentStep];
-    const userVal = el("answer-input").value.trim();
+    const answerField = data.typ === "auswahl" ? el("answer-select") : el("answer-input");
+    const userVal = answerField.value.trim();
     const expectedVal = (data.antwort || "").trim();
     const isCorrect = expectedVal ? (userVal.toLowerCase() === expectedVal.toLowerCase()) : null;
     currentAttempts.push({ eingabe: userVal, korrekt: isCorrect, zeitstempel: new Date().toISOString() });
@@ -317,7 +346,7 @@
       el("feedback-box").style.display = "block";
       el("hint-box").style.display = "none";
       el("hint-btn").style.display = "none";
-      el("answer-input").disabled = true;
+      answerField.disabled = true;
       el("action-btn").style.display = "none";
       el("next-btn").textContent = (currentStep === quizData.length - 1) ? "Abschließen & Absenden ✔" : "Weiter zur nächsten Seite ➔";
       el("next-btn").style.display = "block";
