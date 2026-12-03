@@ -69,7 +69,7 @@ Der Request-Pfad `/api/ergebnisse` bleibt bei dieser Konfiguration erhalten. Apa
 Im Frontend steht dann:
 
 ```js
-const POST_URL = "https://quiz-results.heller.cool/api/ergebnisse";
+const postUrl = "https://quiz-results.heller.cool/api/ergebnisse";
 ```
 
 Liegt die Quizseite auf einer anderen Origin, beispielsweise `https://lernen.example.de`, wird zusätzlich deren Origin im Backend freigegeben:
@@ -141,7 +141,7 @@ Eine erfolgreiche Speicherung liefert HTTP `201` und den relativen Dateipfad zur
 Für jedes Quiz kann eine Kopie der HTML-Datei verwendet werden. Dort lediglich eine eindeutige ID eintragen:
 
 ```js
-const QUIZ_ID = "tulpenquiz-2026";
+const quizId = "tulpenquiz-2026";
 ```
 
 Alle Quizze können dieselbe `quiz-basis.js` und dasselbe Backend verwenden. Die Ergebnisse landen automatisch in getrennten Verzeichnissen.

@@ -4,65 +4,65 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Interaktives Quiz</title>
+  <title>Quiz-Beispiel: JavaScript-Variablen</title>
 </head>
 
 <body>
-  <!-- Hier werden ausschließlich die quiz-spezifischen Daten gepflegt. -->
+  <!-- Variante 1: Das Quiz wird mit JavaScript-Variablen definiert. -->
   <script>
-    const QUIZ_ID = "beispielquiz";
-    const POST_URL = "https://quiz-results.heller.cool/api/ergebnisse";
-    // true: nach jeder beantworteten Frage alle bisherigen Ergebnisse senden.
-    // Der vollständige Datensatz wird am Ende in jedem Fall erneut gesendet.
-    const POST_NACH_JEDER_FRAGE = false;
+    const quizId = "beispielquiz";
+    const postUrl = "https://quiz-results.heller.cool/api/ergebnisse";
 
-    const quizData = [
+    // "y": nach jeder Antwort posten; "n": nur am Ende posten.
+    const postEachAnswer = "n";
+
+    const pages = [
       {
-        inhalt: `## Station 1 (Pflicht-Frage)\nHier geht es **nur weiter**, wenn die richtige Antwort eingegeben wird.`,
-        frage: "Welches Wort wird im Text oben fett dargestellt?",
-        antwort: "fett",
-        mussRichtigSein: true,
-        tipp: "Schau dir den Satz genau an."
+        content: `## Station 1 (Pflicht-Frage)\nHier geht es **nur weiter**, wenn die richtige Antwort eingegeben wird.`,
+        question: "Welches Wort wird im Text oben fett dargestellt?",
+        answer: "fett",
+        continueOnWrongAnswer: "n",
+        hint: "Schau dir den Satz genau an."
       },
       {
-        inhalt: `## Station 2 (Freie Frage)\nHier geht es **sofort weiter**, egal was eingegeben wird.`,
-        frage: "Was ergibt 5 + 3 × 2?",
-        antwort: "11",
-        mussRichtigSein: false,
-        tipp: "Punkt- vor Strichrechnung beachten."
+        content: `## Station 2 (Freie Frage)\nHier geht es **sofort weiter**, egal was eingegeben wird.`,
+        question: "Was ergibt 5 + 3 × 2?",
+        answer: "11",
+        continueOnWrongAnswer: "y",
+        hint: "Punkt- vor Strichrechnung beachten."
       },
       {
-        inhalt: `## Station 3 (Auswahlbox)\nWähle eine der vorgegebenen Antworten aus.`,
-        frage: "Was ist dein Lieblingsobst?",
-        typ: "auswahl",
-        optionen: ["Apfel", "Birne", "Kirsche"],
-        mussRichtigSein: false,
-        tipp: ""
+        content: `## Station 3 (Auswahlbox)\nWähle eine der vorgegebenen Antworten aus.`,
+        question: "Was ist dein Lieblingsobst?",
+        type: "auswahl",
+        options: ["Apfel", "Birne", "Kirsche"],
+        continueOnWrongAnswer: "y",
+        hint: ""
       },
       {
-        inhalt: `## Station 4 (Skala)\nBewege den Schieberegler auf den Wert, der am besten passt.`,
-        frage: "Wie gut gefallen dir Tulpen?",
-        typ: "skala",
+        content: `## Station 4 (Skala)\nBewege den Schieberegler auf den Wert, der am besten passt.`,
+        question: "Wie gut gefallen dir Tulpen?",
+        type: "skala",
         minimum: 0,
         maximum: 100,
         startwert: 50,
         schritt: 1,
         textMinimum: "überhaupt nicht",
         textMaximum: "toll, es gibt nix besseres",
-        mussRichtigSein: false,
-        tipp: ""
+        continueOnWrongAnswer: "y",
+        hint: ""
       },
       {
-        inhalt: `## Station 5 (Abschluss)\nNoch eine Pflicht-Frage zum Schluss.`,
-        frage: "Wie heißt die Hauptstadt von Deutschland?",
-        antwort: "Berlin",
-        mussRichtigSein: true,
-        tipp: ""
+        content: `## Station 5 (Abschluss)\nNoch eine Pflicht-Frage zum Schluss.`,
+        question: "Wie heißt die Hauptstadt von Deutschland?",
+        answer: "Berlin",
+        continueOnWrongAnswer: "n",
+        hint: ""
       }
     ];
   </script>
 
-  <!-- Wiederverwendbare Darstellung und Funktionalität des Quiz. -->
+  <!-- Darstellung und Logik sind für beide Definitionen identisch. -->
   <script src="quiz-basis.js"></script>
 </body>
 

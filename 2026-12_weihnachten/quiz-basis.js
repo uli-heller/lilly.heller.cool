@@ -10,7 +10,8 @@
   }
 
   function parseBoolean(value) {
-    return ["1", "true", "ja"].includes((value || "").trim().toLowerCase());
+    if (typeof value === "boolean") return value;
+    return ["1", "true", "ja", "y", "yes"].includes(String(value || "").trim().toLowerCase());
   }
 
   function normalizedContent(contentElement) {
@@ -25,22 +26,22 @@
   }
 
   function readDocumentQuiz(quizElement) {
-    const questions = Array.from(quizElement.children)
+    const pages = Array.from(quizElement.children)
       .filter(child => child.localName === "page")
       .map(page => {
         const answer = directChild(page, "answer");
         const type = answer?.getAttribute("type") || "text";
         const data = {
-          inhalt: normalizedContent(directChild(page, "content")),
-          frage: childText(page, "question"),
-          antwort: type === "text" ? childText(page, "answer") : answer?.getAttribute("antwort") || "",
-          mussRichtigSein: parseBoolean(childText(page, "muss-richtig-sein")),
-          tipp: childText(page, "hint"),
-          typ: type
+          content: normalizedContent(directChild(page, "content")),
+          question: childText(page, "question"),
+          answer: type === "text" ? childText(page, "answer") : answer?.getAttribute("answer") || "",
+          continueOnWrongAnswer: parseBoolean(childText(page, "continue-on-wrong-answer")),
+          hint: childText(page, "hint"),
+          type
         };
 
         if (type === "auswahl") {
-          data.optionen = Array.from(answer.children)
+          data.options = Array.from(answer.children)
             .filter(child => child.localName === "option")
             .map(option => option.textContent.trim());
         }
@@ -60,21 +61,21 @@
     return {
       quizId: quizElement.getAttribute("id") || "quiz",
       postUrl: quizElement.getAttribute("post-url") || "/api/ergebnisse",
-      postAfterEachQuestion: parseBoolean(quizElement.getAttribute("post-nach-jeder-frage")),
-      questions
+      postEachAnswer: parseBoolean(quizElement.getAttribute("post-each-answer")),
+      pages
     };
   }
 
   const quizElement = document.querySelector("quiz");
   const quizConfig = quizElement ? readDocumentQuiz(quizElement) : {
-    quizId: QUIZ_ID,
-    postUrl: POST_URL,
-    postAfterEachQuestion: typeof POST_NACH_JEDER_FRAGE !== "undefined" && POST_NACH_JEDER_FRAGE,
-    questions: quizData
+    quizId,
+    postUrl,
+    postEachAnswer: typeof postEachAnswer !== "undefined" && parseBoolean(postEachAnswer),
+    pages
   };
-  const questions = quizConfig.questions;
+  const quizPages = quizConfig.pages;
 
-  if (!questions.length) throw new Error("Das Quiz enthält keine Seiten.");
+  if (!quizPages.length) throw new Error("Das Quiz enthält keine Seiten.");
 
   document.head.insertAdjacentHTML("beforeend", `
     <style>
@@ -337,7 +338,7 @@
       <div id="quiz-area" style="display: none;">
         <div class="progress-wrapper">
           <div class="progress-info">
-            <span id="step-counter">Seite 1 von ${questions.length}</span>
+            <span id="step-counter">Seite 1 von ${quizPages.length}</span>
             <span id="step-percent">0%</span>
           </div>
           <div class="progress-track">
@@ -401,20 +402,20 @@
   const el = id => document.getElementById(id);
 
   function loadStep(index) {
-    const data = questions[index];
-    const pct = Math.round((index / questions.length) * 100);
-    const isSelection = data.typ === "auswahl";
-    const isScale = data.typ === "skala";
+    const data = quizPages[index];
+    const pct = Math.round((index / quizPages.length) * 100);
+    const isSelection = data.type === "auswahl";
+    const isScale = data.type === "skala";
     const isText = !isSelection && !isScale;
     const answerInput = el("answer-input");
     const answerSelect = el("answer-select");
     const answerScale = el("answer-scale");
     currentAttempts = [];
-    el("step-counter").textContent = `Seite ${index + 1} von ${questions.length}`;
+    el("step-counter").textContent = `Seite ${index + 1} von ${quizPages.length}`;
     el("step-percent").textContent = `${pct}%`;
     el("progress-bar").style.width = `${pct}%`;
-    el("markdown-content").innerHTML = mdToHtml(data.inhalt);
-    el("question-text").textContent = data.frage;
+    el("markdown-content").innerHTML = mdToHtml(data.content);
+    el("question-text").textContent = data.question;
 
     answerInput.value = "";
     answerInput.style.display = isText ? "block" : "none";
@@ -432,7 +433,7 @@
       placeholder.disabled = true;
       placeholder.selected = true;
       answerSelect.add(placeholder);
-      for (const option of data.optionen || []) {
+      for (const option of data.options || []) {
         answerSelect.add(new Option(option, option));
       }
       answerSelect.value = "";
@@ -454,14 +455,14 @@
     el("feedback-box").style.display = "none";
     el("hint-box").style.display = "none";
     el("next-btn").style.display = "none";
-    if (data.mussRichtigSein) {
+    if (!parseBoolean(data.continueOnWrongAnswer)) {
       el("action-btn").textContent = "Antwort prüfen";
       el("action-btn").style.display = "inline-block";
       el("hint-btn").style.display = "none";
     } else {
-      el("action-btn").textContent = (index === questions.length - 1) ? "Abschließen & Absenden ✔" : "Weiter ➔";
+      el("action-btn").textContent = (index === quizPages.length - 1) ? "Abschließen & Absenden ✔" : "Weiter ➔";
       el("action-btn").style.display = "inline-block";
-      el("hint-btn").style.display = (data.tipp && data.tipp.trim() !== "") ? "inline-block" : "none";
+      el("hint-btn").style.display = (data.hint && data.hint.trim() !== "") ? "inline-block" : "none";
     }
     (isSelection ? answerSelect : isScale ? answerScale : answerInput).focus();
   }
@@ -469,8 +470,8 @@
   function recordStepResult(finalVal, isCorrect) {
     allResults.push({
       seite: currentStep + 1,
-      frage: questions[currentStep].frage,
-      mussRichtigSein: questions[currentStep].mussRichtigSein,
+      frage: quizPages[currentStep].question,
+      continueOnWrongAnswer: parseBoolean(quizPages[currentStep].continueOnWrongAnswer),
       finaleEingabe: finalVal,
       korrekt: isCorrect,
       versucheAnzahl: currentAttempts.length,
@@ -497,7 +498,7 @@
   }
 
   function saveIntermediateResults() {
-    if (!quizConfig.postAfterEachQuestion) return;
+    if (!quizConfig.postEachAnswer) return;
     const payload = createPayload();
     sendQueue = sendQueue
       .then(() => postResults(payload))
@@ -506,7 +507,7 @@
 
   function goNext() {
     currentStep++;
-    if (currentStep < questions.length) loadStep(currentStep);
+    if (currentStep < quizPages.length) loadStep(currentStep);
     else finishQuiz();
   }
 
@@ -521,14 +522,14 @@
 
   el("quiz-form").addEventListener("submit", e => {
     e.preventDefault();
-    const data = questions[currentStep];
-    const answerField = data.typ === "auswahl" ? el("answer-select") : data.typ === "skala" ? el("answer-scale") : el("answer-input");
+    const data = quizPages[currentStep];
+    const answerField = data.type === "auswahl" ? el("answer-select") : data.type === "skala" ? el("answer-scale") : el("answer-input");
     const userVal = answerField.value.trim();
-    const expectedVal = (data.antwort || "").trim();
+    const expectedVal = (data.answer || "").trim();
     const isCorrect = expectedVal ? (userVal.toLowerCase() === expectedVal.toLowerCase()) : null;
     currentAttempts.push({ eingabe: userVal, korrekt: isCorrect, zeitstempel: new Date().toISOString() });
 
-    if (!data.mussRichtigSein) {
+    if (parseBoolean(data.continueOnWrongAnswer)) {
       recordStepResult(userVal, isCorrect);
       saveIntermediateResults();
       goNext();
@@ -545,19 +546,19 @@
       el("hint-btn").style.display = "none";
       answerField.disabled = true;
       el("action-btn").style.display = "none";
-      el("next-btn").textContent = (currentStep === questions.length - 1) ? "Abschließen & Absenden ✔" : "Weiter zur nächsten Seite ➔";
+      el("next-btn").textContent = (currentStep === quizPages.length - 1) ? "Abschließen & Absenden ✔" : "Weiter zur nächsten Seite ➔";
       el("next-btn").style.display = "block";
       el("next-btn").focus();
     } else {
       el("feedback-box").textContent = "❌ Das ist leider nicht richtig. Versuche es noch einmal!";
       el("feedback-box").className = "feedback error";
       el("feedback-box").style.display = "block";
-      if (data.tipp && data.tipp.trim() !== "") el("hint-btn").style.display = "inline-block";
+      if (data.hint && data.hint.trim() !== "") el("hint-btn").style.display = "inline-block";
     }
   });
 
   el("hint-btn").addEventListener("click", () => {
-    el("hint-box").innerHTML = `<strong>💡 Tipp:</strong> ${questions[currentStep].tipp}`;
+    el("hint-box").innerHTML = `<strong>💡 Tipp:</strong> ${quizPages[currentStep].hint}`;
     el("hint-box").style.display = "block";
   });
 

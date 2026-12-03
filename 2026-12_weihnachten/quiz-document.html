@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz-Beispiel: Dokument</title>
+</head>
+
+<body>
+  <!-- Variante 2: Dasselbe Quiz wird als Dokument definiert. -->
+  <quiz
+    id="beispielquiz"
+    post-url="https://quiz-results.heller.cool/api/ergebnisse"
+    post-each-answer="n"
+    hidden
+  >
+    <page>
+      <content>
+        ## Station 1 (Pflicht-Frage)
+        Hier geht es **nur weiter**, wenn die richtige Antwort eingegeben wird.
+      </content>
+      <question>Welches Wort wird im Text oben fett dargestellt?</question>
+      <answer>fett</answer>
+      <continue-on-wrong-answer>n</continue-on-wrong-answer>
+      <hint>Schau dir den Satz genau an.</hint>
+    </page>
+
+    <page>
+      <content>
+        ## Station 2 (Freie Frage)
+        Hier geht es **sofort weiter**, egal was eingegeben wird.
+      </content>
+      <question>Was ergibt 5 + 3 × 2?</question>
+      <answer>11</answer>
+      <continue-on-wrong-answer>y</continue-on-wrong-answer>
+      <hint>Punkt- vor Strichrechnung beachten.</hint>
+    </page>
+
+    <page>
+      <content>
+        ## Station 3 (Auswahlbox)
+        Wähle eine der vorgegebenen Antworten aus.
+      </content>
+      <question>Was ist dein Lieblingsobst?</question>
+      <answer type="auswahl">
+        <option>Apfel</option>
+        <option>Birne</option>
+        <option>Kirsche</option>
+      </answer>
+      <continue-on-wrong-answer>y</continue-on-wrong-answer>
+      <hint></hint>
+    </page>
+
+    <page>
+      <content>
+        ## Station 4 (Skala)
+        Bewege den Schieberegler auf den Wert, der am besten passt.
+      </content>
+      <question>Wie gut gefallen dir Tulpen?</question>
+      <answer
+        type="skala"
+        minimum="0"
+        maximum="100"
+        startwert="50"
+        schritt="1"
+        text-minimum="überhaupt nicht"
+        text-maximum="toll, es gibt nix besseres"
+      ></answer>
+      <continue-on-wrong-answer>y</continue-on-wrong-answer>
+      <hint></hint>
+    </page>
+
+    <page>
+      <content>
+        ## Station 5 (Abschluss)
+        Noch eine Pflicht-Frage zum Schluss.
+      </content>
+      <question>Wie heißt die Hauptstadt von Deutschland?</question>
+      <answer>Berlin</answer>
+      <continue-on-wrong-answer>n</continue-on-wrong-answer>
+      <hint></hint>
+    </page>
+  </quiz>
+
+  <!-- Darstellung und Logik sind für beide Definitionen identisch. -->
+  <script src="quiz-basis.js"></script>
+</body>
+
+</html>
