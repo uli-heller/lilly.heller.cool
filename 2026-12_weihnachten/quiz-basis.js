@@ -1,6 +1,81 @@
 (() => {
   "use strict";
 
+  function directChild(parent, name) {
+    return parent ? Array.from(parent.children).find(child => child.localName === name) : null;
+  }
+
+  function childText(parent, name) {
+    return directChild(parent, name)?.textContent.trim() || "";
+  }
+
+  function parseBoolean(value) {
+    return ["1", "true", "ja"].includes((value || "").trim().toLowerCase());
+  }
+
+  function normalizedContent(contentElement) {
+    const lines = (contentElement?.innerHTML.trim() || "").split("\n");
+    const indents = lines.filter(line => line.trim()).map(line => line.match(/^[ \t]*/)[0].length);
+    const commonIndent = indents.length ? Math.min(...indents) : 0;
+    return lines.map(line => line.slice(commonIndent)).join("\n");
+  }
+
+  function numberAttribute(element, name) {
+    return element.hasAttribute(name) ? Number(element.getAttribute(name)) : undefined;
+  }
+
+  function readDocumentQuiz(quizElement) {
+    const questions = Array.from(quizElement.children)
+      .filter(child => child.localName === "page")
+      .map(page => {
+        const answer = directChild(page, "answer");
+        const type = answer?.getAttribute("type") || "text";
+        const data = {
+          inhalt: normalizedContent(directChild(page, "content")),
+          frage: childText(page, "question"),
+          antwort: type === "text" ? childText(page, "answer") : answer?.getAttribute("antwort") || "",
+          mussRichtigSein: parseBoolean(childText(page, "muss-richtig-sein")),
+          tipp: childText(page, "hint"),
+          typ: type
+        };
+
+        if (type === "auswahl") {
+          data.optionen = Array.from(answer.children)
+            .filter(child => child.localName === "option")
+            .map(option => option.textContent.trim());
+        }
+
+        if (type === "skala") {
+          data.minimum = numberAttribute(answer, "minimum");
+          data.maximum = numberAttribute(answer, "maximum");
+          data.startwert = numberAttribute(answer, "startwert");
+          data.schritt = numberAttribute(answer, "schritt");
+          data.textMinimum = answer.getAttribute("text-minimum") || "";
+          data.textMaximum = answer.getAttribute("text-maximum") || "";
+        }
+
+        return data;
+      });
+
+    return {
+      quizId: quizElement.getAttribute("id") || "quiz",
+      postUrl: quizElement.getAttribute("post-url") || "/api/ergebnisse",
+      postAfterEachQuestion: parseBoolean(quizElement.getAttribute("post-nach-jeder-frage")),
+      questions
+    };
+  }
+
+  const quizElement = document.querySelector("quiz");
+  const quizConfig = quizElement ? readDocumentQuiz(quizElement) : {
+    quizId: QUIZ_ID,
+    postUrl: POST_URL,
+    postAfterEachQuestion: typeof POST_NACH_JEDER_FRAGE !== "undefined" && POST_NACH_JEDER_FRAGE,
+    questions: quizData
+  };
+  const questions = quizConfig.questions;
+
+  if (!questions.length) throw new Error("Das Quiz enthält keine Seiten.");
+
   document.head.insertAdjacentHTML("beforeend", `
     <style>
       :root {
@@ -15,6 +90,10 @@
 
       * {
         box-sizing: border-box;
+      }
+
+      quiz {
+        display: none;
       }
 
       body {
@@ -258,7 +337,7 @@
       <div id="quiz-area" style="display: none;">
         <div class="progress-wrapper">
           <div class="progress-info">
-            <span id="step-counter">Seite 1 von ${quizData.length}</span>
+            <span id="step-counter">Seite 1 von ${questions.length}</span>
             <span id="step-percent">0%</span>
           </div>
           <div class="progress-track">
@@ -322,8 +401,8 @@
   const el = id => document.getElementById(id);
 
   function loadStep(index) {
-    const data = quizData[index];
-    const pct = Math.round((index / quizData.length) * 100);
+    const data = questions[index];
+    const pct = Math.round((index / questions.length) * 100);
     const isSelection = data.typ === "auswahl";
     const isScale = data.typ === "skala";
     const isText = !isSelection && !isScale;
@@ -331,7 +410,7 @@
     const answerSelect = el("answer-select");
     const answerScale = el("answer-scale");
     currentAttempts = [];
-    el("step-counter").textContent = `Seite ${index + 1} von ${quizData.length}`;
+    el("step-counter").textContent = `Seite ${index + 1} von ${questions.length}`;
     el("step-percent").textContent = `${pct}%`;
     el("progress-bar").style.width = `${pct}%`;
     el("markdown-content").innerHTML = mdToHtml(data.inhalt);
@@ -380,7 +459,7 @@
       el("action-btn").style.display = "inline-block";
       el("hint-btn").style.display = "none";
     } else {
-      el("action-btn").textContent = (index === quizData.length - 1) ? "Abschließen & Absenden ✔" : "Weiter ➔";
+      el("action-btn").textContent = (index === questions.length - 1) ? "Abschließen & Absenden ✔" : "Weiter ➔";
       el("action-btn").style.display = "inline-block";
       el("hint-btn").style.display = (data.tipp && data.tipp.trim() !== "") ? "inline-block" : "none";
     }
@@ -390,8 +469,8 @@
   function recordStepResult(finalVal, isCorrect) {
     allResults.push({
       seite: currentStep + 1,
-      frage: quizData[currentStep].frage,
-      mussRichtigSein: quizData[currentStep].mussRichtigSein,
+      frage: questions[currentStep].frage,
+      mussRichtigSein: questions[currentStep].mussRichtigSein,
       finaleEingabe: finalVal,
       korrekt: isCorrect,
       versucheAnzahl: currentAttempts.length,
@@ -401,7 +480,7 @@
 
   function createPayload() {
     return {
-      quizId: QUIZ_ID,
+      quizId: quizConfig.quizId,
       nutzerkennung: currentUser,
       abgeschlossenAm: new Date().toISOString(),
       ergebnisse: JSON.parse(JSON.stringify(allResults))
@@ -409,7 +488,7 @@
   }
 
   async function postResults(payload) {
-    const res = await fetch(POST_URL, {
+    const res = await fetch(quizConfig.postUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
@@ -418,7 +497,7 @@
   }
 
   function saveIntermediateResults() {
-    if (typeof POST_NACH_JEDER_FRAGE === "undefined" || !POST_NACH_JEDER_FRAGE) return;
+    if (!quizConfig.postAfterEachQuestion) return;
     const payload = createPayload();
     sendQueue = sendQueue
       .then(() => postResults(payload))
@@ -427,7 +506,7 @@
 
   function goNext() {
     currentStep++;
-    if (currentStep < quizData.length) loadStep(currentStep);
+    if (currentStep < questions.length) loadStep(currentStep);
     else finishQuiz();
   }
 
@@ -442,7 +521,7 @@
 
   el("quiz-form").addEventListener("submit", e => {
     e.preventDefault();
-    const data = quizData[currentStep];
+    const data = questions[currentStep];
     const answerField = data.typ === "auswahl" ? el("answer-select") : data.typ === "skala" ? el("answer-scale") : el("answer-input");
     const userVal = answerField.value.trim();
     const expectedVal = (data.antwort || "").trim();
@@ -466,7 +545,7 @@
       el("hint-btn").style.display = "none";
       answerField.disabled = true;
       el("action-btn").style.display = "none";
-      el("next-btn").textContent = (currentStep === quizData.length - 1) ? "Abschließen & Absenden ✔" : "Weiter zur nächsten Seite ➔";
+      el("next-btn").textContent = (currentStep === questions.length - 1) ? "Abschließen & Absenden ✔" : "Weiter zur nächsten Seite ➔";
       el("next-btn").style.display = "block";
       el("next-btn").focus();
     } else {
@@ -478,7 +557,7 @@
   });
 
   el("hint-btn").addEventListener("click", () => {
-    el("hint-box").innerHTML = `<strong>💡 Tipp:</strong> ${quizData[currentStep].tipp}`;
+    el("hint-box").innerHTML = `<strong>💡 Tipp:</strong> ${questions[currentStep].tipp}`;
     el("hint-box").style.display = "block";
   });
 
