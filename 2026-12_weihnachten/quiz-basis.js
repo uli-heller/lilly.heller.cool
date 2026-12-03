@@ -116,6 +116,37 @@
         color: var(--muted);
       }
 
+      .scale-value {
+        margin-bottom: 0.25rem;
+        color: var(--primary);
+        font-size: 1.6rem;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      input[type="range"] {
+        width: 100%;
+        margin: 0.5rem 0;
+        accent-color: var(--primary);
+        cursor: pointer;
+      }
+
+      .scale-labels {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .scale-labels span {
+        max-width: 45%;
+      }
+
+      .scale-labels span:last-child {
+        text-align: right;
+      }
+
       .button-group {
         display: flex;
         gap: 0.75rem;
@@ -221,6 +252,14 @@
           <form id="quiz-form">
             <input type="text" id="answer-input" placeholder="Deine Antwort hier eingeben..." required autocomplete="off">
             <select id="answer-select" style="display: none;" disabled></select>
+            <div id="scale-container" style="display: none;">
+              <div class="scale-value"><output id="scale-value" for="answer-scale">50</output></div>
+              <input type="range" id="answer-scale" min="0" max="100" value="50" disabled>
+              <div class="scale-labels">
+                <span id="scale-min-label">0</span>
+                <span id="scale-max-label">100</span>
+              </div>
+            </div>
             <div class="button-group">
               <button type="submit" id="action-btn">Antwort prüfen</button>
               <button type="button" id="hint-btn" class="secondary" style="display: none;">💡 Hilfestellung anzeigen</button>
@@ -262,8 +301,11 @@
     const data = quizData[index];
     const pct = Math.round((index / quizData.length) * 100);
     const isSelection = data.typ === "auswahl";
+    const isScale = data.typ === "skala";
+    const isText = !isSelection && !isScale;
     const answerInput = el("answer-input");
     const answerSelect = el("answer-select");
+    const answerScale = el("answer-scale");
     currentAttempts = [];
     el("step-counter").textContent = `Seite ${index + 1} von ${quizData.length}`;
     el("step-percent").textContent = `${pct}%`;
@@ -272,13 +314,15 @@
     el("question-text").textContent = data.frage;
 
     answerInput.value = "";
-    answerInput.style.display = isSelection ? "none" : "block";
-    answerInput.required = !isSelection;
-    answerInput.disabled = isSelection;
+    answerInput.style.display = isText ? "block" : "none";
+    answerInput.required = isText;
+    answerInput.disabled = !isText;
     answerSelect.style.display = isSelection ? "block" : "none";
     answerSelect.required = isSelection;
     answerSelect.disabled = !isSelection;
     answerSelect.replaceChildren();
+    el("scale-container").style.display = isScale ? "block" : "none";
+    answerScale.disabled = !isScale;
 
     if (isSelection) {
       const placeholder = new Option("Bitte auswählen …", "");
@@ -289,6 +333,19 @@
         answerSelect.add(new Option(option, option));
       }
       answerSelect.value = "";
+    }
+
+    if (isScale) {
+      const minimum = data.minimum ?? 0;
+      const maximum = data.maximum ?? 100;
+      const startwert = data.startwert ?? Math.round((Number(minimum) + Number(maximum)) / 2);
+      answerScale.min = minimum;
+      answerScale.max = maximum;
+      answerScale.step = data.schritt ?? 1;
+      answerScale.value = startwert;
+      el("scale-value").textContent = answerScale.value;
+      el("scale-min-label").textContent = data.textMinimum ? `${minimum} – ${data.textMinimum}` : minimum;
+      el("scale-max-label").textContent = data.textMaximum ? `${maximum} – ${data.textMaximum}` : maximum;
     }
 
     el("feedback-box").style.display = "none";
@@ -303,7 +360,7 @@
       el("action-btn").style.display = "inline-block";
       el("hint-btn").style.display = (data.tipp && data.tipp.trim() !== "") ? "inline-block" : "none";
     }
-    (isSelection ? answerSelect : answerInput).focus();
+    (isSelection ? answerSelect : isScale ? answerScale : answerInput).focus();
   }
 
   function recordStepResult(finalVal, isCorrect) {
@@ -327,7 +384,7 @@
   el("quiz-form").addEventListener("submit", e => {
     e.preventDefault();
     const data = quizData[currentStep];
-    const answerField = data.typ === "auswahl" ? el("answer-select") : el("answer-input");
+    const answerField = data.typ === "auswahl" ? el("answer-select") : data.typ === "skala" ? el("answer-scale") : el("answer-input");
     const userVal = answerField.value.trim();
     const expectedVal = (data.antwort || "").trim();
     const isCorrect = expectedVal ? (userVal.toLowerCase() === expectedVal.toLowerCase()) : null;
@@ -362,6 +419,10 @@
   el("hint-btn").addEventListener("click", () => {
     el("hint-box").innerHTML = `<strong>💡 Tipp:</strong> ${quizData[currentStep].tipp}`;
     el("hint-box").style.display = "block";
+  });
+
+  el("answer-scale").addEventListener("input", e => {
+    el("scale-value").textContent = e.target.value;
   });
 
   el("next-btn").addEventListener("click", goNext);
