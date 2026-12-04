@@ -304,6 +304,10 @@
         display: none;
       }
 
+      .hint-item + .hint-item {
+        margin-top: 0.6rem;
+      }
+
       .status-box {
         padding: 1rem;
         border-radius: 8px;
@@ -571,13 +575,13 @@
       el("feedback-box").textContent = "❌ Das ist leider nicht richtig. Versuche es noch einmal!";
       el("feedback-box").className = "feedback error";
       el("feedback-box").style.display = "block";
-      if (data.hint && data.hint.trim() !== "") el("hint-btn").style.display = "inline-block";
+      showHints(getHints(data).slice(0, currentAttempts.length));
+      el("hint-btn").style.display = "none";
     }
   });
 
   el("hint-btn").addEventListener("click", () => {
-    el("hint-box").innerHTML = `<strong>💡 Tipp:</strong> ${quizPages[currentStep].hint}`;
-    el("hint-box").style.display = "block";
+    showHints(getHints(quizPages[currentStep]));
   });
 
   el("answer-scale").addEventListener("input", e => {
