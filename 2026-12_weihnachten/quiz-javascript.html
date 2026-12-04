@@ -18,28 +18,40 @@
 
     const pages = [
       {
+        pageId: "station-1",
         content: `## Station 1 (Pflicht-Frage)\nHier geht es **nur weiter**, wenn die richtige Antwort eingegeben wird.`,
         question: "Welches Wort wird im Text oben fett dargestellt?",
-        answer: "fett",
+        answers: [
+          { match: "fett", next: "station-2" }
+        ],
         continueOnWrongAnswer: "n",
         hints: ["Schau dir den Satz genau an.", "Das gesuchte Wort besteht aus vier Buchstaben."]
       },
       {
+        pageId: "station-2",
         content: `## Station 2 (Freie Frage)\nHier geht es **sofort weiter**, egal was eingegeben wird.`,
         question: "Was ergibt 5 + 3 × 2?",
-        answer: "11",
+        answers: [
+          { match: "11", next: "station-3" }
+        ],
         continueOnWrongAnswer: "y",
         hints: ["Punkt- vor Strichrechnung beachten."]
       },
       {
+        pageId: "station-3",
         content: `## Station 3 (Auswahlbox)\nWähle eine der vorgegebenen Antworten aus.`,
         question: "Was ist dein Lieblingsobst?",
         type: "auswahl",
-        options: ["Apfel", "Birne", "Kirsche"],
+        answers: [
+          { match: "Apfel", next: "station-4" },
+          { match: "Birne", next: "station-4" },
+          { match: "Kirsche", next: "station-4" }
+        ],
         continueOnWrongAnswer: "y",
         hints: []
       },
       {
+        pageId: "station-4",
         content: `## Station 4 (Skala)\nBewege den Schieberegler auf den Wert, der am besten passt.`,
         question: "Wie gut gefallen dir Tulpen?",
         type: "skala",
@@ -49,13 +61,19 @@
         schritt: 1,
         textMinimum: "überhaupt nicht",
         textMaximum: "toll, es gibt nix besseres",
+        answers: [
+          { match: "50", next: "station-5" }
+        ],
         continueOnWrongAnswer: "y",
         hints: []
       },
       {
+        pageId: "station-5",
         content: `## Station 5 (Abschluss)\nNoch eine Pflicht-Frage zum Schluss.`,
         question: "Wie heißt die Hauptstadt von Deutschland?",
-        answer: "Berlin",
+        answers: [
+          { match: "Berlin" }
+        ],
         continueOnWrongAnswer: "n",
         hints: []
       }

@@ -15,13 +15,15 @@
     post-each-answer="n"
     hidden
   >
-    <page>
+    <page pageId="station-1">
       <content>
         ## Station 1 (Pflicht-Frage)
         Hier geht es **nur weiter**, wenn die richtige Antwort eingegeben wird.
       </content>
       <question>Welches Wort wird im Text oben fett dargestellt?</question>
-      <answer>fett</answer>
+      <answers>
+        <answer match="fett" next="station-2"></answer>
+      </answers>
       <continue-on-wrong-answer>n</continue-on-wrong-answer>
       <hints>
         <hint>Schau dir den Satz genau an.</hint>
@@ -29,41 +31,43 @@
       </hints>
     </page>
 
-    <page>
+    <page pageId="station-2">
       <content>
         ## Station 2 (Freie Frage)
         Hier geht es **sofort weiter**, egal was eingegeben wird.
       </content>
       <question>Was ergibt 5 + 3 × 2?</question>
-      <answer>11</answer>
+      <answers>
+        <answer match="11" next="station-3"></answer>
+      </answers>
       <continue-on-wrong-answer>y</continue-on-wrong-answer>
       <hints>
         <hint>Punkt- vor Strichrechnung beachten.</hint>
       </hints>
     </page>
 
-    <page>
+    <page pageId="station-3">
       <content>
         ## Station 3 (Auswahlbox)
         Wähle eine der vorgegebenen Antworten aus.
       </content>
       <question>Was ist dein Lieblingsobst?</question>
-      <answer type="auswahl">
-        <option>Apfel</option>
-        <option>Birne</option>
-        <option>Kirsche</option>
-      </answer>
+      <answers type="auswahl">
+        <answer match="Apfel" next="station-4"></answer>
+        <answer match="Birne" next="station-4"></answer>
+        <answer match="Kirsche" next="station-4"></answer>
+      </answers>
       <continue-on-wrong-answer>y</continue-on-wrong-answer>
       <hints></hints>
     </page>
 
-    <page>
+    <page pageId="station-4">
       <content>
         ## Station 4 (Skala)
         Bewege den Schieberegler auf den Wert, der am besten passt.
       </content>
       <question>Wie gut gefallen dir Tulpen?</question>
-      <answer
+      <answers
         type="skala"
         minimum="0"
         maximum="100"
@@ -71,18 +75,22 @@
         schritt="1"
         text-minimum="überhaupt nicht"
         text-maximum="toll, es gibt nix besseres"
-      ></answer>
+      >
+        <answer match="50" next="station-5"></answer>
+      </answers>
       <continue-on-wrong-answer>y</continue-on-wrong-answer>
       <hints></hints>
     </page>
 
-    <page>
+    <page pageId="station-5">
       <content>
         ## Station 5 (Abschluss)
         Noch eine Pflicht-Frage zum Schluss.
       </content>
       <question>Wie heißt die Hauptstadt von Deutschland?</question>
-      <answer>Berlin</answer>
+      <answers>
+        <answer match="Berlin"></answer>
+      </answers>
       <continue-on-wrong-answer>n</continue-on-wrong-answer>
       <hints></hints>
     </page>

@@ -30,11 +30,21 @@
       .filter(child => child.localName === "page")
       .map(page => {
         const answer = directChild(page, "answer");
-        const type = answer?.getAttribute("type") || "text";
+        const answersElement = directChild(page, "answers");
+        const answerSource = answersElement || answer;
+        const type = answerSource?.getAttribute("type") || "text";
+        const answers = answersElement ? Array.from(answersElement.children)
+          .filter(child => child.localName === "answer")
+          .map(answerElement => ({
+            match: answerElement.getAttribute("match") || "",
+            next: answerElement.getAttribute("next") || ""
+          })) : [];
         const data = {
+          pageId: page.getAttribute("pageId") || page.getAttribute("page-id") || page.getAttribute("id") || "",
           content: normalizedContent(directChild(page, "content")),
           question: childText(page, "question"),
-          answer: type === "text" ? childText(page, "answer") : answer?.getAttribute("answer") || "",
+          answer: !answersElement && type === "text" ? childText(page, "answer") : answerSource?.getAttribute("answer") || "",
+          answers,
           continueOnWrongAnswer: parseBoolean(childText(page, "continue-on-wrong-answer")),
           hints: directChild(page, "hints")
             ? Array.from(directChild(page, "hints").children)
@@ -45,18 +55,18 @@
         };
 
         if (type === "auswahl") {
-          data.options = Array.from(answer.children)
+          data.options = answersElement ? answers.map(answerRule => answerRule.match) : Array.from(answer.children)
             .filter(child => child.localName === "option")
             .map(option => option.textContent.trim());
         }
 
         if (type === "skala") {
-          data.minimum = numberAttribute(answer, "minimum");
-          data.maximum = numberAttribute(answer, "maximum");
-          data.startwert = numberAttribute(answer, "startwert");
-          data.schritt = numberAttribute(answer, "schritt");
-          data.textMinimum = answer.getAttribute("text-minimum") || "";
-          data.textMaximum = answer.getAttribute("text-maximum") || "";
+          data.minimum = numberAttribute(answerSource, "minimum");
+          data.maximum = numberAttribute(answerSource, "maximum");
+          data.startwert = numberAttribute(answerSource, "startwert");
+          data.schritt = numberAttribute(answerSource, "schritt");
+          data.textMinimum = answerSource.getAttribute("text-minimum") || "";
+          data.textMaximum = answerSource.getAttribute("text-maximum") || "";
         }
 
         return data;
@@ -406,8 +416,16 @@
 
   let currentStep = 0, currentAttempts = [], allResults = [];
   let currentUser = "";
+  let pendingNextPageId = "";
   let sendQueue = Promise.resolve();
   const el = id => document.getElementById(id);
+
+  function getAnswerRules(data) {
+    if (Array.isArray(data.answers) && data.answers.length) return data.answers;
+    return data.answer !== undefined && String(data.answer).trim()
+      ? [{ match: String(data.answer), next: "" }]
+      : [];
+  }
 
   function getHints(data) {
     if (Array.isArray(data.hints)) return data.hints.filter(hint => hint && hint.trim());
@@ -432,6 +450,7 @@
     const answerScale = el("answer-scale");
     const hints = getHints(data);
     currentAttempts = [];
+    pendingNextPageId = "";
     el("step-counter").textContent = `Seite ${index + 1} von ${quizPages.length}`;
     el("step-percent").textContent = `${pct}%`;
     el("progress-bar").style.width = `${pct}%`;
@@ -454,7 +473,8 @@
       placeholder.disabled = true;
       placeholder.selected = true;
       answerSelect.add(placeholder);
-      for (const option of data.options || []) {
+      const options = data.options || getAnswerRules(data).map(answerRule => answerRule.match);
+      for (const option of options) {
         answerSelect.add(new Option(option, option));
       }
       answerSelect.value = "";
@@ -492,6 +512,7 @@
   function recordStepResult(finalVal, isCorrect) {
     allResults.push({
       seite: currentStep + 1,
+      pageId: quizPages[currentStep].pageId,
       frage: quizPages[currentStep].question,
       continueOnWrongAnswer: parseBoolean(quizPages[currentStep].continueOnWrongAnswer),
       finaleEingabe: finalVal,
@@ -527,8 +548,14 @@
       .catch(err => console.error("POST-Fehler beim Zwischenspeichern:", err, payload));
   }
 
-  function goNext() {
-    currentStep++;
+  function goNext(nextPageId = "") {
+    if (nextPageId) {
+      const targetIndex = quizPages.findIndex(page => page.pageId === nextPageId);
+      if (targetIndex < 0) throw new Error(`Unbekannte pageId: ${nextPageId}`);
+      currentStep = targetIndex;
+    } else {
+      currentStep++;
+    }
     if (currentStep < quizPages.length) loadStep(currentStep);
     else finishQuiz();
   }
@@ -547,18 +574,22 @@
     const data = quizPages[currentStep];
     const answerField = data.type === "auswahl" ? el("answer-select") : data.type === "skala" ? el("answer-scale") : el("answer-input");
     const userVal = answerField.value.trim();
-    const expectedVal = (data.answer || "").trim();
-    const isCorrect = expectedVal ? (userVal.toLowerCase() === expectedVal.toLowerCase()) : null;
+    const answerRules = getAnswerRules(data);
+    const matchedAnswer = answerRules.find(answerRule =>
+      String(answerRule.match ?? "").trim().toLowerCase() === userVal.toLowerCase()
+    );
+    const isCorrect = answerRules.length ? Boolean(matchedAnswer) : null;
     currentAttempts.push({ eingabe: userVal, korrekt: isCorrect, zeitstempel: new Date().toISOString() });
 
     if (parseBoolean(data.continueOnWrongAnswer)) {
       recordStepResult(userVal, isCorrect);
       saveIntermediateResults();
-      goNext();
+      goNext(matchedAnswer?.next || "");
       return;
     }
 
     if (isCorrect) {
+      pendingNextPageId = matchedAnswer?.next || "";
       recordStepResult(userVal, true);
       saveIntermediateResults();
       el("feedback-box").textContent = "✅ Richtig! Gut gemacht.";
@@ -588,7 +619,7 @@
     el("scale-value").textContent = e.target.value;
   });
 
-  el("next-btn").addEventListener("click", goNext);
+  el("next-btn").addEventListener("click", () => goNext(pendingNextPageId));
 
   async function finishQuiz() {
     el("progress-bar").style.width = "100%";
