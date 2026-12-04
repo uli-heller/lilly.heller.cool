@@ -36,7 +36,11 @@
           question: childText(page, "question"),
           answer: type === "text" ? childText(page, "answer") : answer?.getAttribute("answer") || "",
           continueOnWrongAnswer: parseBoolean(childText(page, "continue-on-wrong-answer")),
-          hint: childText(page, "hint"),
+          hints: directChild(page, "hints")
+            ? Array.from(directChild(page, "hints").children)
+              .filter(child => child.localName === "hint")
+              .map(hint => hint.textContent.trim())
+            : [childText(page, "hint")].filter(Boolean),
           type
         };
 
@@ -401,6 +405,18 @@
   let sendQueue = Promise.resolve();
   const el = id => document.getElementById(id);
 
+  function getHints(data) {
+    if (Array.isArray(data.hints)) return data.hints.filter(hint => hint && hint.trim());
+    return data.hint ? [data.hint] : [];
+  }
+
+  function showHints(hints) {
+    el("hint-box").innerHTML = hints.map((hint, index) =>
+      `<div class="hint-item"><strong>💡 Tipp ${index + 1}:</strong> ${hint}</div>`
+    ).join("");
+    el("hint-box").style.display = hints.length ? "block" : "none";
+  }
+
   function loadStep(index) {
     const data = quizPages[index];
     const pct = Math.round((index / quizPages.length) * 100);
@@ -410,6 +426,7 @@
     const answerInput = el("answer-input");
     const answerSelect = el("answer-select");
     const answerScale = el("answer-scale");
+    const hints = getHints(data);
     currentAttempts = [];
     el("step-counter").textContent = `Seite ${index + 1} von ${quizPages.length}`;
     el("step-percent").textContent = `${pct}%`;
@@ -455,6 +472,7 @@
     el("feedback-box").style.display = "none";
     el("hint-box").style.display = "none";
     el("next-btn").style.display = "none";
+    el("hint-btn").textContent = hints.length > 1 ? "💡 Hilfestellungen anzeigen" : "💡 Hilfestellung anzeigen";
     if (!parseBoolean(data.continueOnWrongAnswer)) {
       el("action-btn").textContent = "Antwort prüfen";
       el("action-btn").style.display = "inline-block";
@@ -462,7 +480,7 @@
     } else {
       el("action-btn").textContent = (index === quizPages.length - 1) ? "Abschließen & Absenden ✔" : "Weiter ➔";
       el("action-btn").style.display = "inline-block";
-      el("hint-btn").style.display = (data.hint && data.hint.trim() !== "") ? "inline-block" : "none";
+      el("hint-btn").style.display = hints.length ? "inline-block" : "none";
     }
     (isSelection ? answerSelect : isScale ? answerScale : answerInput).focus();
   }
