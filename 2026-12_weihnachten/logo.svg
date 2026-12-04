@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="64" viewBox="0 0 240 64" role="img" aria-labelledby="title">
+  <title id="title">Quiz – Beispielorganisation</title>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#2563eb"/>
+  <path d="M23 23c0-7 5-12 13-12 7 0 12 4 12 10 0 5-2 8-7 11-4 2-5 4-5 8h-8c0-7 2-10 7-13 3-2 5-3 5-6 0-2-2-4-5-4-3 0-5 2-5 6h-7Zm5 22h9v9h-9v-9Z" fill="#fff" transform="translate(0 -2)"/>
+  <text x="78" y="41" fill="#1e293b" font-family="system-ui, sans-serif" font-size="28" font-weight="700">QUIZ</text>
+</svg>
