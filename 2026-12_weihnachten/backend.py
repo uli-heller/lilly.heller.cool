@@ -8,7 +8,7 @@ import tempfile
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 HOST = os.environ.get("HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", "8080"))
@@ -28,26 +28,26 @@ def safe_component(value):
     return value
 
 
-def save_payload(payload):
-    quiz_id = safe_component(payload.get("quizId"))
-    user_id = safe_component(payload.get("nutzerkennung"))
+def save_document(quiz_id, user_id, extension, write_content):
+    """Speichert ein Ergebnisdokument atomar unter einer eindeutigen Datei."""
+    quiz_id = safe_component(quiz_id)
+    user_id = safe_component(user_id)
     quiz_dir = DATA_DIR / quiz_id
     quiz_dir.mkdir(parents=True, exist_ok=True)
 
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     base_name = f"{user_id}_{timestamp}"
 
-    # "x" verhindert, dass bei gleichzeitigen Requests Dateien überschrieben werden.
+    # Der exklusive Link verhindert, dass gleichzeitige Requests Dateien überschreiben.
     for counter in range(1000):
         suffix = "" if counter == 0 else f"_{counter}"
-        destination = quiz_dir / f"{base_name}{suffix}.json"
+        destination = quiz_dir / f"{base_name}{suffix}.{extension}"
         temporary_name = None
         try:
-            # Erst in eine temporäre Datei schreiben, dann atomar umbenennen.
-            fd, temporary_name = tempfile.mkstemp(dir=quiz_dir, prefix=".tmp-", suffix=".json")
+            # Erst in eine temporäre Datei schreiben, dann atomar verlinken.
+            fd, temporary_name = tempfile.mkstemp(dir=quiz_dir, prefix=".tmp-", suffix=f".{extension}")
             with os.fdopen(fd, "w", encoding="utf-8") as file:
-                json.dump(payload, file, ensure_ascii=False, indent=2)
-                file.write("\n")
+                write_content(file)
             os.link(temporary_name, destination)
             return destination.relative_to(DATA_DIR).as_posix()
         except FileExistsError:
@@ -57,6 +57,24 @@ def save_payload(payload):
                 Path(temporary_name).unlink(missing_ok=True)
 
     raise RuntimeError("Zu viele Dateinamens-Kollisionen")
+
+
+def save_payload(payload):
+    def write_json(file):
+        json.dump(payload, file, ensure_ascii=False, indent=2)
+        file.write("\n")
+
+    return save_document(payload.get("quizId"), payload.get("nutzerkennung"), "json", write_json)
+
+
+def save_markdown(markdown, quiz_id, user_id):
+    if not markdown.strip():
+        raise ValueError("Markdown-Dokument darf nicht leer sein")
+
+    def write_markdown(file):
+        file.write(markdown.rstrip() + "\n")
+
+    return save_document(quiz_id, user_id, "md", write_markdown)
 
 
 class QuizHandler(BaseHTTPRequestHandler):
@@ -84,7 +102,7 @@ class QuizHandler(BaseHTTPRequestHandler):
         self.send_response(204)
         self.send_header("Allow", "POST, OPTIONS")
         self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Quiz-Id, X-Quiz-User")
         self.send_header("Access-Control-Max-Age", "600")
         self.send_header("Content-Length", "0")
         self.end_headers()
@@ -95,8 +113,8 @@ class QuizHandler(BaseHTTPRequestHandler):
             return
 
         content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
-        if content_type != "application/json":
-            self.send_json(415, {"fehler": "Content-Type muss application/json sein"})
+        if content_type not in ("application/json", "text/markdown"):
+            self.send_json(415, {"fehler": "Content-Type muss application/json oder text/markdown sein"})
             return
 
         try:
@@ -107,14 +125,20 @@ class QuizHandler(BaseHTTPRequestHandler):
             self.send_json(411, {"fehler": "Content-Length fehlt oder ist ungültig"})
             return
         if length > MAX_BODY_SIZE:
-            self.send_json(413, {"fehler": "JSON-Daten sind zu groß"})
+            self.send_json(413, {"fehler": "Daten sind zu groß"})
             return
 
         try:
-            payload = json.loads(self.rfile.read(length).decode("utf-8"))
-            if not isinstance(payload, dict) or not isinstance(payload.get("ergebnisse"), list):
-                raise ValueError("JSON muss ein Objekt mit einer Ergebnisliste sein")
-            filename = save_payload(payload)
+            body = self.rfile.read(length).decode("utf-8")
+            if content_type == "application/json":
+                payload = json.loads(body)
+                if not isinstance(payload, dict) or not isinstance(payload.get("ergebnisse"), list):
+                    raise ValueError("JSON muss ein Objekt mit einer Ergebnisliste sein")
+                filename = save_payload(payload)
+            else:
+                quiz_id = unquote(self.headers.get("X-Quiz-Id", ""), errors="strict")
+                user_id = unquote(self.headers.get("X-Quiz-User", ""), errors="strict")
+                filename = save_markdown(body, quiz_id, user_id)
         except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
             self.send_json(400, {"fehler": str(error)})
             return

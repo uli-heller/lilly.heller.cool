@@ -92,7 +92,7 @@ Alle Einstellungen sind optional und erfolgen über Umgebungsvariablen:
 |---|---|---|
 | `HOST` | `127.0.0.1` | Adresse, auf der das Backend lauscht |
 | `PORT` | `8080` | TCP-Port |
-| `QUIZ_DATA_DIR` | `./quiz-daten` | Zielverzeichnis für die JSON-Dateien |
+| `QUIZ_DATA_DIR` | `./quiz-daten` | Zielverzeichnis für die JSON- und Markdown-Dateien |
 | `ALLOWED_ORIGIN` | leer | Nur bei abweichender Frontend-Domain setzen, z. B. `https://quiz.example.de` |
 
 Beispiel:
@@ -105,7 +105,15 @@ Das Prozesskonto benötigt Schreibrechte auf dem Datenverzeichnis.
 
 ## Gespeicherte Daten
 
-Ein POST muss JSON mit `quizId`, `nutzerkennung` und einer Liste `ergebnisse` enthalten. Beispiel:
+Der Endpunkt akzeptiert JSON und Markdown. Zwischenstände werden bei aktiviertem `postEachAnswer` weiterhin als JSON gesendet. Für den Abschluss stehen drei Frontend-Einstellungen zur Verfügung:
+
+| `postFormat` | Abschluss-POSTs |
+|---|---|
+| `"json"` | Ein JSON-Request (Standard, bisheriges Verhalten) |
+| `"md"` | Ein Markdown-Request |
+| `"both"` | Zwei getrennte Requests: JSON und Markdown |
+
+Ein JSON-POST mit `Content-Type: application/json` muss `quizId`, `nutzerkennung` und eine Liste `ergebnisse` enthalten:
 
 ```json
 {
@@ -116,22 +124,47 @@ Ein POST muss JSON mit `quizId`, `nutzerkennung` und einer Liste `ergebnisse` en
 }
 ```
 
-Speicherort und Dateiname:
+Ein Markdown-POST verwendet `Content-Type: text/markdown; charset=utf-8`. Der Request-Body ist das unveränderte, menschenlesbare Abschlussdokument:
+
+```markdown
+# Quiz-Abschluss
+
+- **Quiz-ID:** beispielquiz
+- **Name des Quizzers:** teilnehmer-01
+- **Datum:** 03.12.2026, 13:34
+
+## Seite 1 – station-1
+
+**Frage:** Wie heißt die Hauptstadt von Deutschland?
+
+**Antwort:** Berlin
+```
+
+Damit das Backend die Ablagestruktur bestimmen kann, enthält dieser Request zusätzlich die Header `X-Quiz-Id` und `X-Quiz-User`. Das Frontend kodiert deren Werte mit `encodeURIComponent`; das Backend dekodiert sie wieder. Die IDs stehen außerdem im Dokument selbst.
+
+Speicherort und Dateinamen bei `postFormat = "both"`:
 
 ```text
 quiz-daten/
 └── beispielquiz/
-    └── teilnehmer-01_20261203-123456.json
+    ├── teilnehmer-01_20261203-123456.json
+    └── teilnehmer-01_20261203-123456.md
 ```
 
-Der Dateiname verwendet UTC. Bei mehreren Speicherungen innerhalb derselben Sekunde wird `_1`, `_2` usw. angehängt. Datei- und Verzeichnisnamen werden bereinigt; im JSON bleiben die gesendeten IDs unverändert erhalten. Die maximale Request-Größe beträgt 1 MiB.
+Der Dateiname verwendet UTC. JSON und Markdown haben in der Regel denselben Basisnamen; bei Dateikollisionen wird unabhängig `_1`, `_2` usw. angehängt. Datei- und Verzeichnisnamen werden bereinigt, während die Dokumentinhalte unverändert bleiben. Die maximale Größe beträgt 1 MiB pro Request.
 
-Kurzer Funktionstest bei laufendem Backend:
+Kurze Funktionstests bei laufendem Backend:
 
 ```bash
 curl -i http://127.0.0.1:8080/api/ergebnisse \
   -H 'Content-Type: application/json' \
   -d '{"quizId":"testquiz","nutzerkennung":"testnutzer","ergebnisse":[]}'
+
+curl -i http://127.0.0.1:8080/api/ergebnisse \
+  -H 'Content-Type: text/markdown; charset=utf-8' \
+  -H 'X-Quiz-Id: testquiz' \
+  -H 'X-Quiz-User: testnutzer' \
+  --data-binary $'# Quiz-Abschluss\n\n- **Quiz-ID:** testquiz\n- **Name des Quizzers:** testnutzer\n- **Datum:** 03.12.2026\n'
 ```
 
 Eine erfolgreiche Speicherung liefert HTTP `201` und den relativen Dateipfad zurück.
@@ -145,6 +178,27 @@ const quizId = "tulpenquiz-2026";
 ```
 
 Alle Quizze können dieselbe `quiz-basis.js` und dasselbe Backend verwenden. Die Ergebnisse landen automatisch in getrennten Verzeichnissen.
+
+## Abschlussformat und Dokumentanzeige
+
+In der JavaScript-Variante werden beide Funktionen unabhängig voneinander konfiguriert:
+
+```js
+const postFormat = "both";       // "json", "md" oder "both"
+const showFinalDocument = "y";  // "y" oder "n"
+```
+
+In der Dokument-Variante lauten die entsprechenden Attribute:
+
+```html
+<quiz
+  id="beispielquiz"
+  post-format="both"
+  show-final-document="y"
+>
+```
+
+`showFinalDocument` beziehungsweise `show-final-document` blendet am Ende eine formatierte Ansicht mit Quiz-ID, Name, Datum, allen besuchten Stationen und den gegebenen Antworten ein. Zusätzlich lässt sich dort der Markdown-Quelltext aufklappen. Die Anzeige funktioniert bei jedem der drei POST-Formate und ist standardmäßig deaktiviert.
 
 ## Dauerbetrieb mit systemd
 

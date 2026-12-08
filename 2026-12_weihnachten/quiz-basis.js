@@ -76,6 +76,8 @@
       quizId: quizElement.getAttribute("id") || "quiz",
       postUrl: quizElement.getAttribute("post-url") || "/api/ergebnisse",
       postEachAnswer: parseBoolean(quizElement.getAttribute("post-each-answer")),
+      postFormat: quizElement.getAttribute("post-format") || "json",
+      showFinalDocument: parseBoolean(quizElement.getAttribute("show-final-document")),
       pages
     };
   }
@@ -85,9 +87,17 @@
     quizId,
     postUrl,
     postEachAnswer: typeof postEachAnswer !== "undefined" && parseBoolean(postEachAnswer),
+    postFormat: typeof postFormat !== "undefined" ? postFormat : "json",
+    showFinalDocument: typeof showFinalDocument !== "undefined" && parseBoolean(showFinalDocument),
     pages
   };
   const quizPages = quizConfig.pages;
+  quizConfig.postFormat = String(quizConfig.postFormat).trim().toLowerCase();
+  if (quizConfig.postFormat === "markdown") quizConfig.postFormat = "md";
+  if (quizConfig.postFormat === "beides") quizConfig.postFormat = "both";
+  if (!["json", "md", "both"].includes(quizConfig.postFormat)) {
+    throw new Error('postFormat muss "json", "md" oder "both" sein.');
+  }
 
   if (!quizPages.length) throw new Error("Das Quiz enthält keine Seiten.");
 
@@ -142,6 +152,14 @@
           <h2>🎉 Vielen Dank!</h2>
           <p>Du hast alle Stationen abgeschlossen.</p>
           <div id="submit-status" class="status-box status-sending">Daten werden übermittelt...</div>
+          <section id="final-document" class="final-document" aria-labelledby="final-document-title" hidden>
+            <h3 id="final-document-title">Dein Abschlussdokument</h3>
+            <div id="final-document-content" class="final-document-content"></div>
+            <details class="final-document-source">
+              <summary>Markdown-Quelltext anzeigen</summary>
+              <pre><code id="final-document-markdown"></code></pre>
+            </details>
+          </section>
           <button id="restart-btn" style="margin-top: 1rem;">Neu starten</button>
         </article>
       </div>
@@ -353,13 +371,94 @@
     });
   }
 
-  function createPayload() {
+  function createPayload(completedAt = new Date().toISOString()) {
     return {
       quizId: quizConfig.quizId,
       nutzerkennung: currentUser,
-      abgeschlossenAm: new Date().toISOString(),
+      abgeschlossenAm: completedAt,
       ergebnisse: JSON.parse(JSON.stringify(allResults))
     };
+  }
+
+  function escapeMarkdown(value) {
+    return String(value ?? "")
+      .replace(/\\/g, "\\\\")
+      .replace(/([`*_\[\]<>])/g, "\\$1")
+      .replace(/\r?\n/g, " ");
+  }
+
+  function createFinalDocument(completedAt) {
+    const lines = [
+      "# Quiz-Abschluss",
+      "",
+      `- **Quiz-ID:** ${escapeMarkdown(quizConfig.quizId)}`,
+      `- **Name des Quizzers:** ${escapeMarkdown(currentUser)}`,
+      `- **Datum:** ${formatCreatedAt(completedAt.toISOString())}`,
+      ""
+    ];
+
+    for (const result of allResults) {
+      const station = result.pageId ? ` – ${escapeMarkdown(result.pageId)}` : "";
+      lines.push(
+        `## Seite ${result.seite}${station}`,
+        "",
+        `**Frage:** ${escapeMarkdown(result.frage)}`,
+        "",
+        `**Antwort:** ${result.finaleEingabe === "" ? "_Keine Antwort_" : escapeMarkdown(result.finaleEingabe)}`,
+        ""
+      );
+    }
+
+    return lines.join("\n").trimEnd() + "\n";
+  }
+
+  function renderFinalDocument(completedAt, markdown) {
+    const content = el("final-document-content");
+    content.replaceChildren();
+
+    const title = document.createElement("h4");
+    title.className = "final-document-heading";
+    title.textContent = "Quiz-Abschluss";
+    content.append(title);
+
+    const metadata = document.createElement("dl");
+    metadata.className = "final-document-metadata";
+    const entries = [
+      ["Quiz-ID", quizConfig.quizId],
+      ["Name des Quizzers", currentUser],
+      ["Datum", formatCreatedAt(completedAt.toISOString())]
+    ];
+    for (const [label, value] of entries) {
+      const row = document.createElement("div");
+      const term = document.createElement("dt");
+      const description = document.createElement("dd");
+      term.textContent = label;
+      description.textContent = value;
+      row.append(term, description);
+      metadata.append(row);
+    }
+    content.append(metadata);
+
+    for (const result of allResults) {
+      const page = document.createElement("section");
+      page.className = "final-document-page";
+      const heading = document.createElement("h4");
+      heading.textContent = `Seite ${result.seite}${result.pageId ? ` – ${result.pageId}` : ""}`;
+      const question = document.createElement("p");
+      const questionLabel = document.createElement("strong");
+      questionLabel.textContent = "Frage: ";
+      question.append(questionLabel, document.createTextNode(result.frage));
+      const answer = document.createElement("p");
+      answer.className = "final-document-answer";
+      const answerLabel = document.createElement("strong");
+      answerLabel.textContent = "Antwort: ";
+      answer.append(answerLabel, document.createTextNode(result.finaleEingabe || "Keine Antwort"));
+      page.append(heading, question, answer);
+      content.append(page);
+    }
+
+    el("final-document-markdown").textContent = markdown;
+    el("final-document").hidden = false;
   }
 
   async function postResults(payload) {
@@ -368,7 +467,20 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) throw new Error(`JSON-POST: HTTP ${res.status}`);
+  }
+
+  async function postFinalDocument(markdown) {
+    const res = await fetch(quizConfig.postUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/markdown; charset=utf-8",
+        "X-Quiz-Id": encodeURIComponent(quizConfig.quizId),
+        "X-Quiz-User": encodeURIComponent(currentUser)
+      },
+      body: markdown
+    });
+    if (!res.ok) throw new Error(`Markdown-POST: HTTP ${res.status}`);
   }
 
   function saveIntermediateResults() {
@@ -459,24 +571,39 @@
     el("end-screen").style.display = "block";
     const statusEl = el("submit-status");
     statusEl.className = "status-box status-sending";
-    statusEl.textContent = "Antworten werden übermittelt...";
-    const payload = createPayload();
+    statusEl.textContent = "Abschlussdaten werden übermittelt...";
+
+    const completedAt = new Date();
+    const payload = createPayload(completedAt.toISOString());
+    const markdown = createFinalDocument(completedAt);
+    if (quizConfig.showFinalDocument) renderFinalDocument(completedAt, markdown);
 
     try {
       await sendQueue;
-      await postResults(payload);
+      const submissions = [];
+      if (["json", "both"].includes(quizConfig.postFormat)) submissions.push(postResults(payload));
+      if (["md", "both"].includes(quizConfig.postFormat)) submissions.push(postFinalDocument(markdown));
+      const outcomes = await Promise.allSettled(submissions);
+      const failures = outcomes.filter(outcome => outcome.status === "rejected");
+      if (failures.length) {
+        const reasons = failures.map(outcome => outcome.reason?.message || String(outcome.reason)).join("; ");
+        throw new Error(`${failures.length} von ${outcomes.length} Abschluss-POSTs fehlgeschlagen: ${reasons}`);
+      }
+
       statusEl.className = "status-box status-ok";
       statusEl.textContent = "✅ Deine Antworten wurden erfolgreich gespeichert!";
     } catch (err) {
-      console.error("POST-Fehler:", err, payload);
+      console.error("POST-Fehler:", err, { json: payload, markdown });
       statusEl.className = "status-box status-err";
-      statusEl.textContent = "❌ Fehler beim Senden der Antworten. (JSON-Daten siehe Browser-Konsole)";
+      statusEl.textContent = "❌ Fehler beim Senden der Abschlussdaten. (Details siehe Browser-Konsole)";
     }
   }
 
   function restartQuiz() {
     currentStep = 0;
     allResults = [];
+    sendQueue = Promise.resolve();
+    el("final-document").hidden = true;
     el("end-screen").style.display = "none";
     el("quiz-container").style.display = "block";
     loadStep(0);
