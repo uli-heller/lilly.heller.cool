@@ -11,7 +11,7 @@ python3 backend.py
 Standardwerte:
 
 - Adresse: `127.0.0.1:8080`
-- Endpunkt: `POST /api/ergebnisse`
+- Endpunkte: `POST /api/ergebnisse` und `GET /api/benutzer`
 - Datenverzeichnis: `./quiz-daten`
 
 Das Backend sollte bei einem Reverse Proxy auf demselben Host nur auf `127.0.0.1` lauschen. Der Reverse Proxy leitet `/api/ergebnisse` an `http://127.0.0.1:8080/api/ergebnisse` weiter und übernimmt TLS.
@@ -102,6 +102,52 @@ QUIZ_DATA_DIR=/var/lib/quiz-daten PORT=8080 python3 backend.py
 ```
 
 Das Prozesskonto benötigt Schreibrechte auf dem Datenverzeichnis.
+
+## Automatische Anmeldung mit mod_auth_openidc
+
+Wenn Apache das Quiz und die API unter derselben Origin ausliefert, kann die durch `mod_auth_openidc` festgestellte Identität direkt übernommen werden. Die folgende Konfiguration verwendet den OIDC-Claim `email` als Nutzerkennung. Sie ergänzt die bereits vorhandene Provider- und TLS-Konfiguration; die bisherige Proxy-Weiterleitung nur für `/api/ergebnisse` wird dabei durch die Weiterleitung für ganz `/api/` ersetzt:
+
+```apache
+OIDCScope "openid email"
+OIDCRemoteUserClaim email
+OIDCAuthNHeader X-OIDC-User
+
+ProxyPass "/api/" "http://127.0.0.1:8080/api/"
+ProxyPassReverse "/api/" "http://127.0.0.1:8080/api/"
+
+<Location "/api/">
+    AuthType openid-connect
+    Require valid-user
+</Location>
+```
+
+Auch der Pfad der statischen Quizseiten muss wie bisher durch `AuthType openid-connect` und `Require valid-user` geschützt sein. `OIDCRemoteUserClaim email` wählt die E-Mail-Adresse aus; `OIDCAuthNHeader` übergibt sie als `X-OIDC-User` an das Backend. Der OIDC-Provider muss den Claim `email` für den angeforderten Scope auch tatsächlich liefern.
+
+Das Backend darf nicht öffentlich direkt erreichbar sein, sondern ausschließlich über den konfigurierten Apache. Andernfalls könnte ein Client den Identitäts-Header selbst setzen. Bei direktem Zugriff ohne Apache bleibt die manuelle Nutzerkennung aktiv.
+
+Beim Laden fragt das Frontend standardmäßig `GET /api/benutzer` ab. Mit gültiger OIDC-Identität lautet die Antwort beispielsweise:
+
+```json
+{
+  "nutzerkennung": "teilnehmer@example.de"
+}
+```
+
+In diesem Fall wird die Anmeldemaske übersprungen und das Quiz startet sofort. Ohne Identitäts-Header antwortet der Endpunkt mit HTTP `401`; bei `401`, einem nicht vorhandenen Endpunkt oder einem Netzwerkfehler erscheint die bisherige manuelle Anmeldemaske.
+
+Die Adresse kann in der JavaScript-Variante angepasst werden:
+
+```js
+const authUrl = "/api/benutzer";
+```
+
+In der Dokument-Variante lautet die entsprechende Einstellung:
+
+```html
+<quiz auth-url="/api/benutzer" ...>
+```
+
+Ein leerer Wert (`const authUrl = "";` beziehungsweise `auth-url=""`) deaktiviert die automatische Abfrage. Bei `POST /api/ergebnisse` ersetzt eine vorhandene OIDC-Identität die vom Browser gesendete Nutzerkennung im JSON und bestimmt bei JSON und Markdown den Benutzeranteil des Dateinamens. Dadurch kann die normale Browser-Anfrage keine abweichende Ablagekennung vortäuschen.
 
 ## Gespeicherte Daten
 
@@ -230,4 +276,4 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now quiz-backend
 ```
 
-Die Nutzerkennung ist eine selbst eingegebene Kennung, keine Authentifizierung. Falls nur bestimmte Personen teilnehmen dürfen, sollte der Zugriff zusätzlich im Reverse Proxy beschränkt werden.
+Ohne `mod_auth_openidc` ist die Nutzerkennung eine selbst eingegebene Kennung, keine Authentifizierung. Falls nur bestimmte Personen teilnehmen dürfen, sollte der Zugriff zusätzlich im Reverse Proxy beschränkt werden. Mit der oben beschriebenen OIDC-Konfiguration übernimmt das Backend dagegen die authentifizierte E-Mail-Adresse aus `X-OIDC-User`.

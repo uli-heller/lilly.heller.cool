@@ -14,6 +14,7 @@ HOST = os.environ.get("HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", "8080"))
 DATA_DIR = Path(os.environ.get("QUIZ_DATA_DIR", "./quiz-daten")).resolve()
 ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "").strip()
+OIDC_USER_HEADER = "X-OIDC-User"
 MAX_BODY_SIZE = 1024 * 1024
 
 
@@ -95,6 +96,10 @@ class QuizHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def authenticated_user(self):
+        """Liest die ausschließlich vom vertrauenswürdigen Reverse Proxy gesetzte Identität."""
+        return self.headers.get(OIDC_USER_HEADER, "").strip()
+
     def do_OPTIONS(self):
         if urlparse(self.path).path != "/api/ergebnisse":
             self.send_json(404, {"fehler": "Endpunkt nicht gefunden"})
@@ -130,15 +135,18 @@ class QuizHandler(BaseHTTPRequestHandler):
 
         try:
             body = self.rfile.read(length).decode("utf-8")
+            authenticated_user = self.authenticated_user()
             if content_type == "application/json":
                 payload = json.loads(body)
                 if not isinstance(payload, dict) or not isinstance(payload.get("ergebnisse"), list):
                     raise ValueError("JSON muss ein Objekt mit einer Ergebnisliste sein")
+                if authenticated_user:
+                    payload["nutzerkennung"] = authenticated_user
                 filename = save_payload(payload)
             else:
                 quiz_id = unquote(self.headers.get("X-Quiz-Id", ""), errors="strict")
                 user_id = unquote(self.headers.get("X-Quiz-User", ""), errors="strict")
-                filename = save_markdown(body, quiz_id, user_id)
+                filename = save_markdown(body, quiz_id, authenticated_user or user_id)
         except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
             self.send_json(400, {"fehler": str(error)})
             return
@@ -150,7 +158,15 @@ class QuizHandler(BaseHTTPRequestHandler):
         self.send_json(201, {"status": "ok", "datei": filename})
 
     def do_GET(self):
-        self.send_json(404, {"fehler": "Nur POST /api/ergebnisse wird unterstützt"})
+        if urlparse(self.path).path != "/api/benutzer":
+            self.send_json(404, {"fehler": "Endpunkt nicht gefunden"})
+            return
+
+        user_id = self.authenticated_user()
+        if not user_id:
+            self.send_json(401, {"fehler": "Keine OIDC-Nutzerkennung übergeben"})
+            return
+        self.send_json(200, {"nutzerkennung": user_id})
 
 
 if __name__ == "__main__":

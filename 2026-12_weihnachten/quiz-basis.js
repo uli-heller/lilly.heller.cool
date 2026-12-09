@@ -75,6 +75,7 @@
     return {
       quizId: quizElement.getAttribute("id") || "quiz",
       postUrl: quizElement.getAttribute("post-url") || "/api/ergebnisse",
+      authUrl: quizElement.hasAttribute("auth-url") ? quizElement.getAttribute("auth-url") : "/api/benutzer",
       postEachAnswer: parseBoolean(quizElement.getAttribute("post-each-answer")),
       postFormat: quizElement.getAttribute("post-format") || "json",
       showFinalDocument: parseBoolean(quizElement.getAttribute("show-final-document")),
@@ -86,6 +87,7 @@
   const quizConfig = quizElement ? readDocumentQuiz(quizElement) : {
     quizId,
     postUrl,
+    authUrl: typeof authUrl !== "undefined" ? authUrl : "/api/benutzer",
     postEachAnswer: typeof postEachAnswer !== "undefined" && parseBoolean(postEachAnswer),
     postFormat: typeof postFormat !== "undefined" ? postFormat : "json",
     showFinalDocument: typeof showFinalDocument !== "undefined" && parseBoolean(showFinalDocument),
@@ -103,7 +105,10 @@
 
   document.body.insertAdjacentHTML("afterbegin", `
     <main>
-      <article class="quiz-card" id="login-screen">
+      <article class="quiz-card" id="auth-check">
+        <p>Anmeldung wird geprüft …</p>
+      </article>
+      <article class="quiz-card" id="login-screen" style="display: none;">
         <h2>Anmeldung</h2>
         <p>Bitte gib deine Nutzerkennung ein, bevor du das Quiz startest.</p>
         <form id="login-form">
@@ -503,13 +508,43 @@
     else finishQuiz();
   }
 
-  el("login-form").addEventListener("submit", e => {
-    e.preventDefault();
-    currentUser = el("user-id").value.trim();
+  function startQuiz(userId) {
+    currentUser = String(userId || "").trim();
     if (!currentUser) return;
+    el("auth-check").style.display = "none";
     el("login-screen").style.display = "none";
     el("quiz-area").style.display = "block";
     loadStep(0);
+  }
+
+  async function initializeQuiz() {
+    if (quizConfig.authUrl) {
+      try {
+        const res = await fetch(quizConfig.authUrl, {
+          headers: { "Accept": "application/json" },
+          credentials: "same-origin",
+          cache: "no-store"
+        });
+        if (res.ok) {
+          const identity = await res.json();
+          if (typeof identity.nutzerkennung === "string" && identity.nutzerkennung.trim()) {
+            startQuiz(identity.nutzerkennung);
+            return;
+          }
+        }
+      } catch {
+        // Ohne erreichbaren OIDC-Endpunkt bleibt die manuelle Anmeldung verfügbar.
+      }
+    }
+
+    el("auth-check").style.display = "none";
+    el("login-screen").style.display = "block";
+    el("user-id").focus();
+  }
+
+  el("login-form").addEventListener("submit", e => {
+    e.preventDefault();
+    startQuiz(el("user-id").value);
   });
 
   el("quiz-form").addEventListener("submit", e => {
@@ -610,4 +645,5 @@
   }
 
   el("restart-btn").addEventListener("click", restartQuiz);
+  initializeQuiz();
 })();
