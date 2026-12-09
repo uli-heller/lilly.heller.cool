@@ -3,13 +3,52 @@
 Die Gestaltung ist vom Quizinhalt und von der Quizlogik getrennt:
 
 - `quiz-basis.css`: Grundlayout und Darstellung der Quiz-Elemente; normalerweise nicht ändern.
-- `quiz-styling.css`: eigene Farben sowie Abstände und Schriftgestaltung für Kopf- und Fußzeile.
-- `quiz-styling.js`: Logo, Spruch und Texte für die Fußzeile.
-- `logo.svg`: austauschbares Beispiel-Logo.
+- `quiz-styling.css`: Farben sowie Abstände und Schriftgestaltung des Standardthemes.
+- `quiz-styling.js`: Logo, Spruch und Texte für die Fußzeile im Standardtheme.
+- `logo.svg`: austauschbares Beispiel-Logo des Standardthemes.
+- `quiz-styling-dp.css`: vollständiges gelbes DP-Theme als Alternative zum Standardtheme.
+- `quiz-styling-dp.js`: DP-Logo, DP-Spruch und Fußzeilentexte für das DP-Theme.
+- `dp-logo.svg`: lokales DP-Logo mit Schriftzug; es werden keine Bilder von daemons-point.com nachgeladen.
+
+## Theme beim Erstellen des Quiz auswählen
+
+Das Theme wird **in der HTML-Datei des Quiz** festgelegt, nicht durch eine Schaltfläche für Quizteilnehmer. `quiz-basis.css`, `quiz-basis.js` und die Quizinhalte bleiben bei beiden Varianten unverändert. Es darf jeweils nur eines der beiden Themes eingebunden werden.
+
+Für das **Standardtheme** stehen im `<head>` und am Ende des `<body>` diese beiden Angaben:
+
+```html
+<link rel="stylesheet" href="quiz-styling.css">
+<script src="quiz-styling.js"></script>
+```
+
+Für das **gelbe DP-Theme** werden nur die beiden Dateinamen ersetzt:
+
+```html
+<link rel="stylesheet" href="quiz-styling-dp.css">
+<script src="quiz-styling-dp.js"></script>
+```
+
+Die vollständige Reihenfolge im `<head>` lautet damit beispielsweise:
+
+```html
+<link rel="stylesheet" href="quiz-basis.css">
+<link rel="stylesheet" href="quiz-styling-dp.css">
+```
+
+Und am Ende des `<body>`:
+
+```html
+<script src="quiz-styling-dp.js"></script>
+<script src="quiz-basis.js"></script>
+```
+
+Zum Zurückwechseln werden `-dp` in beiden Dateinamen wieder entfernt. Wenn beide Varianten gleichzeitig bereitgestellt werden sollen, wird die HTML-Datei kopiert und in jeder Kopie eines der beiden Themes referenziert. Beim Ausliefern des DP-Themes müssen `quiz-styling-dp.css`, `quiz-styling-dp.js` und `dp-logo.svg` zusammen mit der HTML-Datei kopiert werden.
+
+Die bisherigen Dateien `quiz.html`, `quiz-document.html`, `quiz-javascript.html` und `index-kombiniert.html` verwenden weiterhin das Standardtheme.
 
 ## Kopfzeile
 
-In `quiz-styling.js` können der Pfad zum Logo, dessen Alternativtext und der Spruch rechts daneben angepasst werden:
+In `quiz-styling.js` beziehungsweise `quiz-styling-dp.js` können der Pfad zum Logo, dessen Alternativtext und der Spruch rechts daneben angepasst werden:
 
 ```js
 window.quizStyling = {
@@ -39,6 +78,6 @@ Leere Texte (`""`) blenden die jeweilige Angabe aus. Wenn Logo und Spruch leer s
 
 ## Farben und Abstände
 
-Die CSS-Variablen am Anfang von `quiz-styling.css` steuern unter anderem Primärfarbe, Hintergrund, Text und Rahmen. Weitere CSS-Regeln können ebenfalls in dieser Datei ergänzt werden. Da sie nach `quiz-basis.css` eingebunden wird, überschreibt sie gleich spezifische Basisregeln.
+Die CSS-Variablen am Anfang von `quiz-styling.css` beziehungsweise `quiz-styling-dp.css` steuern unter anderem Primärfarbe, Hintergrund, Text und Rahmen. Weitere CSS-Regeln können ebenfalls in der jeweiligen Datei ergänzt werden. Da das Theme nach `quiz-basis.css` eingebunden wird, überschreibt es gleich spezifische Basisregeln.
 
-Beide Stylesheets und `quiz-styling.js` sind bereits in `quiz.html`, `quiz-document.html`, `quiz-javascript.html` und `index-kombiniert.html` eingebunden. `quiz-styling.js` muss vor `quiz-basis.js` geladen werden.
+Die Standarddateien sind bereits in `quiz.html`, `quiz-document.html`, `quiz-javascript.html` und `index-kombiniert.html` eingebunden. Das jeweils gewählte Styling-Skript muss vor `quiz-basis.js` geladen werden.
