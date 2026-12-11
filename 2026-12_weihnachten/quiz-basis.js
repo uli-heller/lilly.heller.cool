@@ -32,7 +32,9 @@
         const answer = directChild(page, "answer");
         const answersElement = directChild(page, "answers");
         const answerSource = answersElement || answer;
-        const type = answerSource?.getAttribute("type") || "text";
+        const buttonElements = answersElement ? Array.from(answersElement.children)
+          .filter(child => child.localName === "button") : [];
+        const type = answerSource?.getAttribute("type") || (buttonElements.length ? "buttons" : "text");
         const answers = answersElement ? Array.from(answersElement.children)
           .filter(child => child.localName === "answer")
           .map(answerElement => ({
@@ -45,6 +47,10 @@
           question: childText(page, "question"),
           answer: !answersElement && type === "text" ? childText(page, "answer") : answerSource?.getAttribute("answer") || "",
           answers,
+          buttons: buttonElements.map(buttonElement => ({
+            text: buttonElement.getAttribute("text") || buttonElement.textContent.trim(),
+            next: buttonElement.getAttribute("next") || ""
+          })),
           continueOnWrongAnswer: parseBoolean(childText(page, "continue-on-wrong-answer")),
           hints: directChild(page, "hints")
             ? Array.from(directChild(page, "hints").children)
@@ -135,6 +141,7 @@
             <form id="quiz-form">
               <input type="text" id="answer-input" placeholder="Deine Antwort hier eingeben..." required autocomplete="off">
               <select id="answer-select" style="display: none;" disabled></select>
+              <div id="answer-buttons" class="button-group" style="display: none;"></div>
               <div id="scale-container" style="display: none;">
                 <div class="scale-value"><output id="scale-value" for="answer-scale">50</output></div>
                 <input type="range" id="answer-scale" min="0" max="100" value="50" disabled>
@@ -281,6 +288,13 @@
       : [];
   }
 
+  function getButtons(data) {
+    if (Array.isArray(data.buttons)) return data.buttons;
+    return Array.isArray(data.answers)
+      ? data.answers.filter(answer => answer.text !== undefined)
+      : [];
+  }
+
   function getHints(data) {
     if (Array.isArray(data.hints)) return data.hints.filter(hint => hint && hint.trim());
     return data.hint ? [data.hint] : [];
@@ -298,10 +312,12 @@
     const pct = Math.round((index / quizPages.length) * 100);
     const isSelection = data.type === "auswahl";
     const isScale = data.type === "skala";
-    const isText = !isSelection && !isScale;
+    const isButtons = data.type === "buttons" || data.type === "button";
+    const isText = !isSelection && !isScale && !isButtons;
     const answerInput = el("answer-input");
     const answerSelect = el("answer-select");
     const answerScale = el("answer-scale");
+    const answerButtons = el("answer-buttons");
     const hints = getHints(data);
     currentAttempts = [];
     pendingNextPageId = "";
@@ -319,8 +335,26 @@
     answerSelect.required = isSelection;
     answerSelect.disabled = !isSelection;
     answerSelect.replaceChildren();
+    answerButtons.style.display = isButtons ? "flex" : "none";
+    answerButtons.replaceChildren();
     el("scale-container").style.display = isScale ? "block" : "none";
     answerScale.disabled = !isScale;
+
+    if (isButtons) {
+      for (const buttonData of getButtons(data)) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = String(buttonData.text ?? "");
+        button.addEventListener("click", () => {
+          const buttonText = String(buttonData.text ?? "");
+          currentAttempts.push({ eingabe: buttonText, korrekt: null, zeitstempel: new Date().toISOString() });
+          recordStepResult(buttonText, null);
+          saveIntermediateResults();
+          goNext(buttonData.next || "");
+        });
+        answerButtons.append(button);
+      }
+    }
 
     if (isSelection) {
       const placeholder = new Option("Bitte auswählen …", "");
@@ -351,7 +385,10 @@
     el("hint-box").style.display = "none";
     el("next-btn").style.display = "none";
     el("hint-btn").textContent = hints.length > 1 ? "💡 Hilfestellungen anzeigen" : "💡 Hilfestellung anzeigen";
-    if (!parseBoolean(data.continueOnWrongAnswer)) {
+    if (isButtons) {
+      el("action-btn").style.display = "none";
+      el("hint-btn").style.display = "none";
+    } else if (!parseBoolean(data.continueOnWrongAnswer)) {
       el("action-btn").textContent = "Antwort prüfen";
       el("action-btn").style.display = "inline-block";
       el("hint-btn").style.display = "none";
@@ -360,7 +397,7 @@
       el("action-btn").style.display = "inline-block";
       el("hint-btn").style.display = hints.length ? "inline-block" : "none";
     }
-    (isSelection ? answerSelect : isScale ? answerScale : answerInput).focus();
+    (isButtons ? answerButtons.querySelector("button") : isSelection ? answerSelect : isScale ? answerScale : answerInput)?.focus();
   }
 
   function recordStepResult(finalVal, isCorrect) {
@@ -550,6 +587,7 @@
   el("quiz-form").addEventListener("submit", e => {
     e.preventDefault();
     const data = quizPages[currentStep];
+    if (data.type === "buttons" || data.type === "button") return;
     const answerField = data.type === "auswahl" ? el("answer-select") : data.type === "skala" ? el("answer-scale") : el("answer-input");
     const userVal = answerField.value.trim();
     const answerRules = getAnswerRules(data);
