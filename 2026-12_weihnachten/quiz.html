@@ -67,7 +67,7 @@
         Die sichtbare Höhe des Eingabefelds wird über <code>rows</code> festgelegt.
       </content>
       <question>Was nimmst du aus diesem Quiz mit?</question>
-      <answers type="mehrzeilig" rows="5"></answers>
+      <answers type="multiline" rows="5"></answers>
       <continue-on-wrong-answer>y</continue-on-wrong-answer>
     </page>
 
@@ -77,7 +77,7 @@
         Wähle eine der vorgegebenen Antworten aus.
       </content>
       <question>Was ist dein Lieblingsobst?</question>
-      <answers type="auswahl">
+      <answers type="select">
         <answer match="Apfel" next="station-4"></answer>
         <answer match="Birne" next="station-4"></answer>
         <answer match="Kirsche" next="station-4"></answer>
@@ -93,13 +93,13 @@
       </content>
       <question>Wie gut gefallen dir Tulpen?</question>
       <answers
-        type="skala"
+        type="scale"
         minimum="0"
         maximum="100"
-        startwert="50"
-        schritt="1"
-        text-minimum="überhaupt nicht"
-        text-maximum="toll, es gibt nix besseres"
+        start-value="50"
+        step="1"
+        minimum-label="überhaupt nicht"
+        maximum-label="toll, es gibt nix besseres"
       >
         <answer match="50" next="station-5"></answer>
       </answers>

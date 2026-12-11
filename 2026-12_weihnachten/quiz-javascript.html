@@ -58,7 +58,7 @@
         pageId: "freitext",
         content: `## Freitext (mehrzeilig)\nDie sichtbare Höhe des Eingabefelds wird über \`rows\` festgelegt.`,
         question: "Was nimmst du aus diesem Quiz mit?",
-        type: "mehrzeilig",
+        type: "multiline",
         rows: 5,
         continueOnWrongAnswer: "y",
         hints: []
@@ -67,7 +67,7 @@
         pageId: "station-3",
         content: `## Station 3 (Auswahlbox)\nWähle eine der vorgegebenen Antworten aus.`,
         question: "Was ist dein Lieblingsobst?",
-        type: "auswahl",
+        type: "select",
         answers: [
           { match: "Apfel", next: "station-4" },
           { match: "Birne", next: "station-4" },
@@ -80,13 +80,13 @@
         pageId: "station-4",
         content: `## Station 4 (Skala)\nBewege den Schieberegler auf den Wert, der am besten passt.`,
         question: "Wie gut gefallen dir Tulpen?",
-        type: "skala",
+        type: "scale",
         minimum: 0,
         maximum: 100,
-        startwert: 50,
-        schritt: 1,
-        textMinimum: "überhaupt nicht",
-        textMaximum: "toll, es gibt nix besseres",
+        startValue: 50,
+        step: 1,
+        minimumLabel: "überhaupt nicht",
+        maximumLabel: "toll, es gibt nix besseres",
         answers: [
           { match: "50", next: "station-5" }
         ],

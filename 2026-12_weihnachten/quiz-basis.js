@@ -11,7 +11,7 @@
 
   function parseBoolean(value) {
     if (typeof value === "boolean") return value;
-    return ["1", "true", "ja", "y", "yes"].includes(String(value || "").trim().toLowerCase());
+    return ["1", "true", "y", "yes"].includes(String(value || "").trim().toLowerCase());
   }
 
   function normalizedContent(contentElement) {
@@ -61,19 +61,19 @@
           type
         };
 
-        if (type === "auswahl") {
+        if (type === "select") {
           data.options = answersElement ? answers.map(answerRule => answerRule.match) : Array.from(answer.children)
             .filter(child => child.localName === "option")
             .map(option => option.textContent.trim());
         }
 
-        if (type === "skala") {
+        if (type === "scale") {
           data.minimum = numberAttribute(answerSource, "minimum");
           data.maximum = numberAttribute(answerSource, "maximum");
-          data.startwert = numberAttribute(answerSource, "startwert");
-          data.schritt = numberAttribute(answerSource, "schritt");
-          data.textMinimum = answerSource.getAttribute("text-minimum") || "";
-          data.textMaximum = answerSource.getAttribute("text-maximum") || "";
+          data.startValue = numberAttribute(answerSource, "start-value");
+          data.step = numberAttribute(answerSource, "step");
+          data.minimumLabel = answerSource.getAttribute("minimum-label") || "";
+          data.maximumLabel = answerSource.getAttribute("maximum-label") || "";
         }
 
         return data;
@@ -103,7 +103,6 @@
   const quizPages = quizConfig.pages;
   quizConfig.postFormat = String(quizConfig.postFormat).trim().toLowerCase();
   if (quizConfig.postFormat === "markdown") quizConfig.postFormat = "md";
-  if (quizConfig.postFormat === "beides") quizConfig.postFormat = "both";
   if (!["json", "md", "both"].includes(quizConfig.postFormat)) {
     throw new Error('postFormat muss "json", "md" oder "both" sein.');
   }
@@ -303,7 +302,7 @@
   }
 
   function isMultiline(data) {
-    return ["mehrzeilig", "textarea"].includes(data.type)
+    return data.type === "multiline"
       || ((!data.type || data.type === "text") && data.rows !== undefined);
   }
 
@@ -317,8 +316,8 @@
   function loadStep(index) {
     const data = quizPages[index];
     const pct = Math.round((index / quizPages.length) * 100);
-    const isSelection = data.type === "auswahl";
-    const isScale = data.type === "skala";
+    const isSelection = data.type === "select";
+    const isScale = data.type === "scale";
     const isButtons = data.type === "buttons" || data.type === "button";
     const isMultilineAnswer = isMultiline(data);
     const isText = !isSelection && !isScale && !isButtons && !isMultilineAnswer;
@@ -385,14 +384,14 @@
     if (isScale) {
       const minimum = data.minimum ?? 0;
       const maximum = data.maximum ?? 100;
-      const startwert = data.startwert ?? Math.round((Number(minimum) + Number(maximum)) / 2);
+      const startValue = data.startValue ?? Math.round((Number(minimum) + Number(maximum)) / 2);
       answerScale.min = minimum;
       answerScale.max = maximum;
-      answerScale.step = data.schritt ?? 1;
-      answerScale.value = startwert;
+      answerScale.step = data.step ?? 1;
+      answerScale.value = startValue;
       el("scale-value").textContent = answerScale.value;
-      el("scale-min-label").textContent = data.textMinimum ? `${minimum} – ${data.textMinimum}` : minimum;
-      el("scale-max-label").textContent = data.textMaximum ? `${maximum} – ${data.textMaximum}` : maximum;
+      el("scale-min-label").textContent = data.minimumLabel ? `${minimum} – ${data.minimumLabel}` : minimum;
+      el("scale-max-label").textContent = data.maximumLabel ? `${maximum} – ${data.maximumLabel}` : maximum;
     }
 
     el("feedback-box").style.display = "none";
@@ -602,7 +601,7 @@
     e.preventDefault();
     const data = quizPages[currentStep];
     if (data.type === "buttons" || data.type === "button") return;
-    const answerField = data.type === "auswahl" ? el("answer-select") : data.type === "skala" ? el("answer-scale") : isMultiline(data) ? el("answer-textarea") : el("answer-input");
+    const answerField = data.type === "select" ? el("answer-select") : data.type === "scale" ? el("answer-scale") : isMultiline(data) ? el("answer-textarea") : el("answer-input");
     const userVal = answerField.value.trim();
     const answerRules = getAnswerRules(data);
     const matchedAnswer = answerRules.find(answerRule =>
