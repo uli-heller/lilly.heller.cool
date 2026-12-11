@@ -22,7 +22,7 @@
   }
 
   function numberAttribute(element, name) {
-    return element.hasAttribute(name) ? Number(element.getAttribute(name)) : undefined;
+    return element?.hasAttribute(name) ? Number(element.getAttribute(name)) : undefined;
   }
 
   function readDocumentQuiz(quizElement) {
@@ -52,6 +52,7 @@
             next: buttonElement.getAttribute("next") || ""
           })),
           continueOnWrongAnswer: parseBoolean(childText(page, "continue-on-wrong-answer")),
+          rows: numberAttribute(answerSource, "rows"),
           hints: directChild(page, "hints")
             ? Array.from(directChild(page, "hints").children)
               .filter(child => child.localName === "hint")
@@ -140,6 +141,7 @@
             <h4 id="question-text"></h4>
             <form id="quiz-form">
               <input type="text" id="answer-input" placeholder="Deine Antwort hier eingeben..." required autocomplete="off">
+              <textarea id="answer-textarea" rows="4" placeholder="Deine Antwort hier eingeben..." style="display: none;" disabled></textarea>
               <select id="answer-select" style="display: none;" disabled></select>
               <div id="answer-buttons" class="button-group" style="display: none;"></div>
               <div id="scale-container" style="display: none;">
@@ -300,6 +302,11 @@
     return data.hint ? [data.hint] : [];
   }
 
+  function isMultiline(data) {
+    return ["mehrzeilig", "textarea"].includes(data.type)
+      || ((!data.type || data.type === "text") && data.rows !== undefined);
+  }
+
   function showHints(hints) {
     el("hint-box").innerHTML = hints.map((hint, index) =>
       `<div class="hint-item"><strong>💡 Tipp ${index + 1}:</strong> ${hint}</div>`
@@ -313,8 +320,10 @@
     const isSelection = data.type === "auswahl";
     const isScale = data.type === "skala";
     const isButtons = data.type === "buttons" || data.type === "button";
-    const isText = !isSelection && !isScale && !isButtons;
+    const isMultilineAnswer = isMultiline(data);
+    const isText = !isSelection && !isScale && !isButtons && !isMultilineAnswer;
     const answerInput = el("answer-input");
+    const answerTextarea = el("answer-textarea");
     const answerSelect = el("answer-select");
     const answerScale = el("answer-scale");
     const answerButtons = el("answer-buttons");
@@ -331,6 +340,11 @@
     answerInput.style.display = isText ? "block" : "none";
     answerInput.required = isText;
     answerInput.disabled = !isText;
+    answerTextarea.value = "";
+    answerTextarea.rows = Math.max(1, Number(data.rows) || 4);
+    answerTextarea.style.display = isMultilineAnswer ? "block" : "none";
+    answerTextarea.required = isMultilineAnswer;
+    answerTextarea.disabled = !isMultilineAnswer;
     answerSelect.style.display = isSelection ? "block" : "none";
     answerSelect.required = isSelection;
     answerSelect.disabled = !isSelection;
@@ -397,7 +411,7 @@
       el("action-btn").style.display = "inline-block";
       el("hint-btn").style.display = hints.length ? "inline-block" : "none";
     }
-    (isButtons ? answerButtons.querySelector("button") : isSelection ? answerSelect : isScale ? answerScale : answerInput)?.focus();
+    (isButtons ? answerButtons.querySelector("button") : isSelection ? answerSelect : isScale ? answerScale : isMultilineAnswer ? answerTextarea : answerInput)?.focus();
   }
 
   function recordStepResult(finalVal, isCorrect) {
@@ -588,7 +602,7 @@
     e.preventDefault();
     const data = quizPages[currentStep];
     if (data.type === "buttons" || data.type === "button") return;
-    const answerField = data.type === "auswahl" ? el("answer-select") : data.type === "skala" ? el("answer-scale") : el("answer-input");
+    const answerField = data.type === "auswahl" ? el("answer-select") : data.type === "skala" ? el("answer-scale") : isMultiline(data) ? el("answer-textarea") : el("answer-input");
     const userVal = answerField.value.trim();
     const answerRules = getAnswerRules(data);
     const matchedAnswer = answerRules.find(answerRule =>

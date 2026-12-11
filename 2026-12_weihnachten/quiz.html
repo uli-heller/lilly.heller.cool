@@ -53,12 +53,22 @@
       </content>
       <question>Was ergibt 5 + 3 × 2?</question>
       <answers>
-        <answer match="11" next="station-3"></answer>
+        <answer match="11" next="freitext"></answer>
       </answers>
       <continue-on-wrong-answer>y</continue-on-wrong-answer>
       <hints>
         <hint>Punkt- vor Strichrechnung beachten.</hint>
       </hints>
+    </page>
+
+    <page pageId="freitext">
+      <content>
+        ## Freitext (mehrzeilig)
+        Die sichtbare Höhe des Eingabefelds wird über <code>rows</code> festgelegt.
+      </content>
+      <question>Was nimmst du aus diesem Quiz mit?</question>
+      <answers type="mehrzeilig" rows="5"></answers>
+      <continue-on-wrong-answer>y</continue-on-wrong-answer>
     </page>
 
     <page pageId="station-3">

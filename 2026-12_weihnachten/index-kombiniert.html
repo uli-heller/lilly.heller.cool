@@ -49,10 +49,19 @@
         content: `## Station 2 (Freie Frage)\nHier geht es **sofort weiter**, egal was eingegeben wird.`,
         question: "Was ergibt 5 + 3 × 2?",
         answers: [
-          { match: "11", next: "station-3" }
+          { match: "11", next: "freitext" }
         ],
         continueOnWrongAnswer: "y",
         hints: ["Punkt- vor Strichrechnung beachten."]
+      },
+      {
+        pageId: "freitext",
+        content: `## Freitext (mehrzeilig)\nDie sichtbare Höhe des Eingabefelds wird über \`rows\` festgelegt.`,
+        question: "Was nimmst du aus diesem Quiz mit?",
+        type: "mehrzeilig",
+        rows: 5,
+        continueOnWrongAnswer: "y",
+        hints: []
       },
       {
         pageId: "station-3",
