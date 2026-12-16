@@ -49,7 +49,8 @@
           answers,
           buttons: buttonElements.map(buttonElement => ({
             text: buttonElement.getAttribute("text") || buttonElement.textContent.trim(),
-            next: buttonElement.getAttribute("next") || ""
+            next: buttonElement.getAttribute("next") || "",
+            showHint: parseBoolean(buttonElement.getAttribute("show-hint"))
           })),
           continueOnWrongAnswer: parseBoolean(childText(page, "continue-on-wrong-answer")),
           rows: numberAttribute(answerSource, "rows"),
@@ -361,6 +362,10 @@
         button.addEventListener("click", () => {
           const buttonText = String(buttonData.text ?? "");
           currentAttempts.push({ eingabe: buttonText, korrekt: null, zeitstempel: new Date().toISOString() });
+          if (parseBoolean(buttonData.showHint)) {
+            showHints(hints.slice(0, currentAttempts.length));
+            return;
+          }
           recordStepResult(buttonText, null);
           saveIntermediateResults();
           goNext(buttonData.next || "");

@@ -27,12 +27,14 @@
     const pages = [
       {
         pageId: "start",
-        content: `## Start (Button)\nEin Klick auf den Button führt zur angegebenen Seite.`,
+        content: `## Start (Button)\nEin Klick auf den Button führt zur angegebenen Seite. Ein Hilfe-Button zeigt stattdessen den nächsten Hinweis.`,
         question: "Soll das Quiz starten?",
         type: "buttons",
         buttons: [
-          { text: "OK", next: "station-1" }
-        ]
+          { text: "OK", next: "station-1" },
+          { text: "Hilfe", showHint: true }
+        ],
+        hints: ["Zum Starten auf „OK“ klicken.", "Der Button „Hilfe“ führt nicht zur nächsten Seite."]
       },
       {
         pageId: "station-1",

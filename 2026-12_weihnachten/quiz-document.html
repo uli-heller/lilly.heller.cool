@@ -22,12 +22,17 @@
     <page pageId="start">
       <content>
         ## Start (Button)
-        Ein Klick auf den Button führt zur angegebenen Seite.
+        Ein Klick auf den Button führt zur angegebenen Seite. Ein Hilfe-Button zeigt stattdessen den nächsten Hinweis.
       </content>
       <question>Soll das Quiz starten?</question>
       <answers>
         <button text="OK" next="station-1"></button>
+        <button text="Hilfe" show-hint="y"></button>
       </answers>
+      <hints>
+        <hint>Zum Starten auf „OK“ klicken.</hint>
+        <hint>Der Button „Hilfe“ führt nicht zur nächsten Seite.</hint>
+      </hints>
     </page>
 
     <page pageId="station-1">
