@@ -616,7 +616,9 @@
   }
 
   function goNext(nextPageId = "") {
-    if (nextPageId) {
+    if (nextPageId === "end") {
+      currentStep = quizPages.length;
+    } else if (nextPageId) {
       const targetIndex = quizPages.findIndex(page => page.pageId === nextPageId);
       if (targetIndex < 0) throw new Error(`Unbekannte pageId: ${nextPageId}`);
       currentStep = targetIndex;
