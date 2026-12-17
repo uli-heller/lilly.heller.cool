@@ -222,7 +222,7 @@
     // ================= HIER QUIZ-INHALTE EINTRAGEN =================
     const quizData = [
       {
-        inhalt: `
+        content: `
 ## Willkommen zur ersten Station!
 Hier steht dein Text. Du kannst **fett**, *kursiv* oder Listen nutzen:
 - Erster Punkt
@@ -230,29 +230,29 @@ Hier steht dein Text. Du kannst **fett**, *kursiv* oder Listen nutzen:
 
 Bilder bindest du so ein: \`![Alt-Text](bilder/grafik1.png)\`
         `,
-        frage: "Welches Wort wird im Text oben fett dargestellt?",
-        antwort: "fett",
-        tipp: "Schau dir den zweiten Satz genau an."
+        question: "Welches Wort wird im Text oben fett dargestellt?",
+        answer: "fett",
+        hint: "Schau dir den zweiten Satz genau an."
       },
       {
-        inhalt: `
+        content: `
 ## Zweite Station: Mathematik
 <div style="background: #f1f5f9; padding: 1rem; border-radius: 8px;">
   <strong>Merksatz:</strong> Punkt- vor Strichrechnung!
 </div>
         `,
-        frage: "Was ergibt 5 + 3 × 2?",
-        antwort: "11",
-        tipp: "Rechne zuerst 3 × 2 und addiere danach 5."
+        question: "Was ergibt 5 + 3 × 2?",
+        answer: "11",
+        hint: "Rechne zuerst 3 × 2 und addiere danach 5."
       },
       {
-        inhalt: `
+        content: `
 ## Letzte Station: Fast geschafft!
 Noch eine letzte Frage zum Abschluss.
         `,
-        frage: "Wie heißt die Hauptstadt von Deutschland?",
-        antwort: "Berlin",
-        tipp: ""
+        question: "Wie heißt die Hauptstadt von Deutschland?",
+        answer: "Berlin",
+        hint: ""
       }
     ];
 
@@ -281,8 +281,8 @@ Noch eine letzte Frage zum Abschluss.
       el("step-counter").textContent = `Seite ${index + 1} von ${quizData.length}`;
       el("step-percent").textContent = `${pct}%`;
       el("progress-bar").style.width = `${pct}%`;
-      el("markdown-content").innerHTML = mdToHtml(data.inhalt);
-      el("question-text").textContent = data.frage;
+      el("markdown-content").innerHTML = mdToHtml(data.content);
+      el("question-text").textContent = data.question;
       el("answer-input").value = "";
       el("answer-input").disabled = false;
       el("check-btn").style.display = "inline-block";
@@ -296,8 +296,8 @@ Noch eine letzte Frage zum Abschluss.
     el("quiz-form").addEventListener("submit", e => {
       e.preventDefault();
       const userVal = el("answer-input").value.trim().toLowerCase();
-      const rightVal = quizData[currentStep].antwort.trim().toLowerCase();
-      const tip = quizData[currentStep].tipp;
+      const rightVal = quizData[currentStep].answer.trim().toLowerCase();
+      const tip = quizData[currentStep].hint;
 
       if (userVal === rightVal) {
         el("feedback-box").textContent = "✅ Richtig! Gut gemacht.";
@@ -318,7 +318,7 @@ Noch eine letzte Frage zum Abschluss.
     });
 
     el("hint-btn").addEventListener("click", () => {
-      el("hint-box").innerHTML = `<strong>💡 Tipp:</strong> ${quizData[currentStep].tipp}`;
+      el("hint-box").innerHTML = `<strong>💡 Tipp:</strong> ${quizData[currentStep].hint}`;
       el("hint-box").style.display = "block";
     });
 

@@ -21,11 +21,11 @@ MAX_BODY_SIZE = 1024 * 1024
 def safe_component(value):
     """Erzeugt einen sicheren Datei- bzw. Verzeichnisnamen."""
     if not isinstance(value, str) or not value.strip():
-        raise ValueError("quizId und nutzerkennung müssen nicht-leere Texte sein")
+        raise ValueError("quizId und userId müssen nicht-leere Texte sein")
     value = re.sub(r"[^\w.@+-]+", "_", value.strip(), flags=re.UNICODE)
     value = value.strip(" .")[:100].rstrip(" .")
     if not value:
-        raise ValueError("quizId und nutzerkennung enthalten keine verwendbaren Zeichen")
+        raise ValueError("quizId und userId enthalten keine verwendbaren Zeichen")
     return value
 
 
@@ -65,7 +65,7 @@ def save_payload(payload):
         json.dump(payload, file, ensure_ascii=False, indent=2)
         file.write("\n")
 
-    return save_document(payload.get("quizId"), payload.get("nutzerkennung"), "json", write_json)
+    return save_document(payload.get("quizId"), payload.get("userId"), "json", write_json)
 
 
 def save_markdown(markdown, quiz_id, user_id):
@@ -101,8 +101,8 @@ class QuizHandler(BaseHTTPRequestHandler):
         return self.headers.get(OIDC_USER_HEADER, "").strip()
 
     def do_OPTIONS(self):
-        if urlparse(self.path).path != "/api/ergebnisse":
-            self.send_json(404, {"fehler": "Endpunkt nicht gefunden"})
+        if urlparse(self.path).path != "/api/results":
+            self.send_json(404, {"error": "Endpunkt nicht gefunden"})
             return
         self.send_response(204)
         self.send_header("Allow", "POST, OPTIONS")
@@ -113,13 +113,13 @@ class QuizHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_POST(self):
-        if urlparse(self.path).path != "/api/ergebnisse":
-            self.send_json(404, {"fehler": "Endpunkt nicht gefunden"})
+        if urlparse(self.path).path != "/api/results":
+            self.send_json(404, {"error": "Endpunkt nicht gefunden"})
             return
 
         content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
         if content_type not in ("application/json", "text/markdown"):
-            self.send_json(415, {"fehler": "Content-Type muss application/json oder text/markdown sein"})
+            self.send_json(415, {"error": "Content-Type muss application/json oder text/markdown sein"})
             return
 
         try:
@@ -127,10 +127,10 @@ class QuizHandler(BaseHTTPRequestHandler):
         except ValueError:
             length = -1
         if length < 0:
-            self.send_json(411, {"fehler": "Content-Length fehlt oder ist ungültig"})
+            self.send_json(411, {"error": "Content-Length fehlt oder ist ungültig"})
             return
         if length > MAX_BODY_SIZE:
-            self.send_json(413, {"fehler": "Daten sind zu groß"})
+            self.send_json(413, {"error": "Daten sind zu groß"})
             return
 
         try:
@@ -138,39 +138,39 @@ class QuizHandler(BaseHTTPRequestHandler):
             authenticated_user = self.authenticated_user()
             if content_type == "application/json":
                 payload = json.loads(body)
-                if not isinstance(payload, dict) or not isinstance(payload.get("ergebnisse"), list):
+                if not isinstance(payload, dict) or not isinstance(payload.get("results"), list):
                     raise ValueError("JSON muss ein Objekt mit einer Ergebnisliste sein")
                 if authenticated_user:
-                    payload["nutzerkennung"] = authenticated_user
+                    payload["userId"] = authenticated_user
                 filename = save_payload(payload)
             else:
                 quiz_id = unquote(self.headers.get("X-Quiz-Id", ""), errors="strict")
                 user_id = unquote(self.headers.get("X-Quiz-User", ""), errors="strict")
                 filename = save_markdown(body, quiz_id, authenticated_user or user_id)
         except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
-            self.send_json(400, {"fehler": str(error)})
+            self.send_json(400, {"error": str(error)})
             return
         except OSError as error:
             self.log_error("Fehler beim Speichern: %s", error)
-            self.send_json(500, {"fehler": "Ergebnisse konnten nicht gespeichert werden"})
+            self.send_json(500, {"error": "Ergebnisse konnten nicht gespeichert werden"})
             return
 
-        self.send_json(201, {"status": "ok", "datei": filename})
+        self.send_json(201, {"status": "ok", "file": filename})
 
     def do_GET(self):
-        if urlparse(self.path).path != "/api/benutzer":
-            self.send_json(404, {"fehler": "Endpunkt nicht gefunden"})
+        if urlparse(self.path).path != "/api/user":
+            self.send_json(404, {"error": "Endpunkt nicht gefunden"})
             return
 
         user_id = self.authenticated_user()
         if not user_id:
-            self.send_json(401, {"fehler": "Keine OIDC-Nutzerkennung übergeben"})
+            self.send_json(401, {"error": "Keine OIDC-Nutzerkennung übergeben"})
             return
-        self.send_json(200, {"nutzerkennung": user_id})
+        self.send_json(200, {"userId": user_id})
 
 
 if __name__ == "__main__":
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    print(f"Quiz-Backend: http://{HOST}:{PORT}/api/ergebnisse")
+    print(f"Quiz-Backend: http://{HOST}:{PORT}/api/results")
     print(f"Datenverzeichnis: {DATA_DIR}")
     ThreadingHTTPServer((HOST, PORT), QuizHandler).serve_forever()

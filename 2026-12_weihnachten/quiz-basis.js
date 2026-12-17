@@ -82,8 +82,9 @@
 
     return {
       quizId: quizElement.getAttribute("id") || "quiz",
-      postUrl: quizElement.getAttribute("post-url") || "/api/ergebnisse",
-      authUrl: quizElement.hasAttribute("auth-url") ? quizElement.getAttribute("auth-url") : "/api/benutzer",
+      postUrl: quizElement.getAttribute("post-url") || "/api/results",
+      authUrl: quizElement.hasAttribute("auth-url") ? quizElement.getAttribute("auth-url") : "/api/user",
+      userId: quizElement.getAttribute("user-id") || "",
       postEachAnswer: parseBoolean(quizElement.getAttribute("post-each-answer")),
       postFormat: quizElement.getAttribute("post-format") || "json",
       showFinalDocument: parseBoolean(quizElement.getAttribute("show-final-document")),
@@ -95,7 +96,8 @@
   const quizConfig = quizElement ? readDocumentQuiz(quizElement) : {
     quizId,
     postUrl,
-    authUrl: typeof authUrl !== "undefined" ? authUrl : "/api/benutzer",
+    authUrl: typeof authUrl !== "undefined" ? authUrl : "/api/user",
+    userId: typeof userId !== "undefined" ? userId : "",
     postEachAnswer: typeof postEachAnswer !== "undefined" && parseBoolean(postEachAnswer),
     postFormat: typeof postFormat !== "undefined" ? postFormat : "json",
     showFinalDocument: typeof showFinalDocument !== "undefined" && parseBoolean(showFinalDocument),
@@ -361,7 +363,7 @@
         button.textContent = String(buttonData.text ?? "");
         button.addEventListener("click", () => {
           const buttonText = String(buttonData.text ?? "");
-          currentAttempts.push({ eingabe: buttonText, korrekt: null, zeitstempel: new Date().toISOString() });
+          currentAttempts.push({ input: buttonText, correct: null, timestamp: new Date().toISOString() });
           if (parseBoolean(buttonData.showHint)) {
             showHints(hints.slice(0, currentAttempts.length));
             return;
@@ -420,23 +422,23 @@
 
   function recordStepResult(finalVal, isCorrect) {
     allResults.push({
-      seite: currentStep + 1,
+      step: currentStep + 1,
       pageId: quizPages[currentStep].pageId,
-      frage: quizPages[currentStep].question,
+      question: quizPages[currentStep].question,
       continueOnWrongAnswer: parseBoolean(quizPages[currentStep].continueOnWrongAnswer),
-      finaleEingabe: finalVal,
-      korrekt: isCorrect,
-      versucheAnzahl: currentAttempts.length,
-      "eingabe-log": currentAttempts
+      finalAnswer: finalVal,
+      correct: isCorrect,
+      attemptCount: currentAttempts.length,
+      inputLog: currentAttempts
     });
   }
 
   function createPayload(completedAt = new Date().toISOString()) {
     return {
       quizId: quizConfig.quizId,
-      nutzerkennung: currentUser,
-      abgeschlossenAm: completedAt,
-      ergebnisse: JSON.parse(JSON.stringify(allResults))
+      userId: currentUser,
+      completedAt,
+      results: JSON.parse(JSON.stringify(allResults))
     };
   }
 
@@ -460,11 +462,11 @@
     for (const result of allResults) {
       const station = result.pageId ? ` – ${escapeMarkdown(result.pageId)}` : "";
       lines.push(
-        `## Seite ${result.seite}${station}`,
+        `## Seite ${result.step}${station}`,
         "",
-        `**Frage:** ${escapeMarkdown(result.frage)}`,
+        `**Frage:** ${escapeMarkdown(result.question)}`,
         "",
-        `**Antwort:** ${result.finaleEingabe === "" ? "_Keine Antwort_" : escapeMarkdown(result.finaleEingabe)}`,
+        `**Antwort:** ${result.finalAnswer === "" ? "_Keine Antwort_" : escapeMarkdown(result.finalAnswer)}`,
         ""
       );
     }
@@ -503,16 +505,16 @@
       const page = document.createElement("section");
       page.className = "final-document-page";
       const heading = document.createElement("h4");
-      heading.textContent = `Seite ${result.seite}${result.pageId ? ` – ${result.pageId}` : ""}`;
+      heading.textContent = `Seite ${result.step}${result.pageId ? ` – ${result.pageId}` : ""}`;
       const question = document.createElement("p");
       const questionLabel = document.createElement("strong");
       questionLabel.textContent = "Frage: ";
-      question.append(questionLabel, document.createTextNode(result.frage));
+      question.append(questionLabel, document.createTextNode(result.question));
       const answer = document.createElement("p");
       answer.className = "final-document-answer";
       const answerLabel = document.createElement("strong");
       answerLabel.textContent = "Antwort: ";
-      answer.append(answerLabel, document.createTextNode(result.finaleEingabe || "Keine Antwort"));
+      answer.append(answerLabel, document.createTextNode(result.finalAnswer || "Keine Antwort"));
       page.append(heading, question, answer);
       content.append(page);
     }
@@ -573,6 +575,11 @@
   }
 
   async function initializeQuiz() {
+    if (String(quizConfig.userId || "").trim()) {
+      startQuiz(quizConfig.userId);
+      return;
+    }
+
     if (quizConfig.authUrl) {
       try {
         const res = await fetch(quizConfig.authUrl, {
@@ -582,8 +589,8 @@
         });
         if (res.ok) {
           const identity = await res.json();
-          if (typeof identity.nutzerkennung === "string" && identity.nutzerkennung.trim()) {
-            startQuiz(identity.nutzerkennung);
+          if (typeof identity.userId === "string" && identity.userId.trim()) {
+            startQuiz(identity.userId);
             return;
           }
         }
@@ -613,7 +620,7 @@
       String(answerRule.match ?? "").trim().toLowerCase() === userVal.toLowerCase()
     );
     const isCorrect = answerRules.length ? Boolean(matchedAnswer) : null;
-    currentAttempts.push({ eingabe: userVal, korrekt: isCorrect, zeitstempel: new Date().toISOString() });
+    currentAttempts.push({ input: userVal, correct: isCorrect, timestamp: new Date().toISOString() });
 
     if (parseBoolean(data.continueOnWrongAnswer)) {
       recordStepResult(userVal, isCorrect);

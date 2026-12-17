@@ -11,10 +11,10 @@ python3 backend.py
 Standardwerte:
 
 - Adresse: `127.0.0.1:8080`
-- Endpunkte: `POST /api/ergebnisse` und `GET /api/benutzer`
+- Endpunkte: `POST /api/results` und `GET /api/user`
 - Datenverzeichnis: `./quiz-daten`
 
-Das Backend sollte bei einem Reverse Proxy auf demselben Host nur auf `127.0.0.1` lauschen. Der Reverse Proxy leitet `/api/ergebnisse` an `http://127.0.0.1:8080/api/ergebnisse` weiter und übernimmt TLS.
+Das Backend sollte bei einem Reverse Proxy auf demselben Host nur auf `127.0.0.1` lauschen. Der Reverse Proxy leitet `/api/results` an `http://127.0.0.1:8080/api/results` weiter und übernimmt TLS.
 
 ## Betrieb im Container mit externem Reverse Proxy
 
@@ -30,13 +30,13 @@ Der Proxy leitet HTTPS extern an HTTP intern weiter:
 
 ```text
 Browser
-  POST https://quiz-results.heller.cool/api/ergebnisse
+  POST https://quiz-results.heller.cool/api/results
        │
        ▼
 Externer Reverse Proxy mit TLS-Zertifikat
        │  HTTP, Pfad unverändert weiterreichen
        ▼
-Container: http://backend:8080/api/ergebnisse
+Container: http://backend:8080/api/results
 ```
 
 Beispiel für **Apache 2.4** im vorhandenen HTTPS-VirtualHost (`quiz-backend:8080` durch die erreichbare Container-Adresse ersetzen):
@@ -50,8 +50,8 @@ Beispiel für **Apache 2.4** im vorhandenen HTTPS-VirtualHost (`quiz-backend:808
     # Anweisungen bleiben unverändert.
 
     ProxyPreserveHost On
-    ProxyPass "/api/ergebnisse" "http://quiz-backend:8080/api/ergebnisse"
-    ProxyPassReverse "/api/ergebnisse" "http://quiz-backend:8080/api/ergebnisse"
+    ProxyPass "/api/results" "http://quiz-backend:8080/api/results"
+    ProxyPassReverse "/api/results" "http://quiz-backend:8080/api/results"
     RequestHeader set X-Forwarded-Proto "https"
 </VirtualHost>
 ```
@@ -64,12 +64,12 @@ sudo apache2ctl configtest
 sudo systemctl reload apache2
 ```
 
-Der Request-Pfad `/api/ergebnisse` bleibt bei dieser Konfiguration erhalten. Apache leitet dabei sowohl `POST` als auch `OPTIONS` weiter; eine gesonderte Regel für die CORS-Prüfung ist nicht erforderlich. `X-Forwarded-For` wird von Apache standardmäßig ergänzt.
+Der Request-Pfad `/api/results` bleibt bei dieser Konfiguration erhalten. Apache leitet dabei sowohl `POST` als auch `OPTIONS` weiter; eine gesonderte Regel für die CORS-Prüfung ist nicht erforderlich. `X-Forwarded-For` wird von Apache standardmäßig ergänzt.
 
 Im Frontend steht dann:
 
 ```js
-const postUrl = "https://quiz-results.heller.cool/api/ergebnisse";
+const postUrl = "https://quiz-results.heller.cool/api/results";
 ```
 
 Liegt die Quizseite auf einer anderen Origin, beispielsweise `https://lernen.example.de`, wird zusätzlich deren Origin im Backend freigegeben:
@@ -105,7 +105,7 @@ Das Prozesskonto benötigt Schreibrechte auf dem Datenverzeichnis.
 
 ## Automatische Anmeldung mit mod_auth_openidc
 
-Wenn Apache das Quiz und die API unter derselben Origin ausliefert, kann die durch `mod_auth_openidc` festgestellte Identität direkt übernommen werden. Die folgende Konfiguration verwendet den OIDC-Claim `email` als Nutzerkennung. Sie ergänzt die bereits vorhandene Provider- und TLS-Konfiguration; die bisherige Proxy-Weiterleitung nur für `/api/ergebnisse` wird dabei durch die Weiterleitung für ganz `/api/` ersetzt:
+Wenn Apache das Quiz und die API unter derselben Origin ausliefert, kann die durch `mod_auth_openidc` festgestellte Identität direkt übernommen werden. Die folgende Konfiguration verwendet den OIDC-Claim `email` als Nutzerkennung. Sie ergänzt die bereits vorhandene Provider- und TLS-Konfiguration; die bisherige Proxy-Weiterleitung nur für `/api/results` wird dabei durch die Weiterleitung für ganz `/api/` ersetzt:
 
 ```apache
 OIDCScope "openid email"
@@ -125,11 +125,11 @@ Auch der Pfad der statischen Quizseiten muss wie bisher durch `AuthType openid-c
 
 Das Backend darf nicht öffentlich direkt erreichbar sein, sondern ausschließlich über den konfigurierten Apache. Andernfalls könnte ein Client den Identitäts-Header selbst setzen. Bei direktem Zugriff ohne Apache bleibt die manuelle Nutzerkennung aktiv.
 
-Beim Laden fragt das Frontend standardmäßig `GET /api/benutzer` ab. Mit gültiger OIDC-Identität lautet die Antwort beispielsweise:
+Beim Laden fragt das Frontend standardmäßig `GET /api/user` ab. Mit gültiger OIDC-Identität lautet die Antwort beispielsweise:
 
 ```json
 {
-  "nutzerkennung": "teilnehmer@example.de"
+  "userId": "teilnehmer@example.de"
 }
 ```
 
@@ -138,16 +138,32 @@ In diesem Fall wird die Anmeldemaske übersprungen und das Quiz startet sofort. 
 Die Adresse kann in der JavaScript-Variante angepasst werden:
 
 ```js
-const authUrl = "/api/benutzer";
+const authUrl = "/api/user";
 ```
 
 In der Dokument-Variante lautet die entsprechende Einstellung:
 
 ```html
-<quiz auth-url="/api/benutzer" ...>
+<quiz auth-url="/api/user" ...>
 ```
 
-Ein leerer Wert (`const authUrl = "";` beziehungsweise `auth-url=""`) deaktiviert die automatische Abfrage. Bei `POST /api/ergebnisse` ersetzt eine vorhandene OIDC-Identität die vom Browser gesendete Nutzerkennung im JSON und bestimmt bei JSON und Markdown den Benutzeranteil des Dateinamens. Dadurch kann die normale Browser-Anfrage keine abweichende Ablagekennung vortäuschen.
+Ein leerer Wert (`const authUrl = "";` beziehungsweise `auth-url=""`) deaktiviert die automatische Abfrage. Bei `POST /api/results` ersetzt eine vorhandene OIDC-Identität die vom Browser gesendete Nutzerkennung im JSON und bestimmt bei JSON und Markdown den Benutzeranteil des Dateinamens. Dadurch kann die normale Browser-Anfrage keine abweichende Ablagekennung vortäuschen.
+
+## Anmeldemaske überspringen
+
+Mit einer vorgegebenen `userId` startet das Quiz sofort, ohne die OIDC-Abfrage oder die manuelle Anmeldemaske anzuzeigen. In der JavaScript-Variante:
+
+```js
+const userId = "anonymous";
+```
+
+In der Dokument-Variante:
+
+```html
+<quiz user-id="anonymous" ...>
+```
+
+Anstelle von `anonymous` kann auch eine andere feste Kennung verwendet werden. Ohne `userId` bleibt das bisherige Verhalten mit OIDC beziehungsweise manueller Anmeldung erhalten.
 
 ## Gespeicherte Daten
 
@@ -159,14 +175,14 @@ Der Endpunkt akzeptiert JSON und Markdown. Zwischenstände werden bei aktivierte
 | `"md"` | Ein Markdown-Request |
 | `"both"` | Zwei getrennte Requests: JSON und Markdown |
 
-Ein JSON-POST mit `Content-Type: application/json` muss `quizId`, `nutzerkennung` und eine Liste `ergebnisse` enthalten:
+Ein JSON-POST mit `Content-Type: application/json` muss `quizId`, `userId` und eine Liste `results` enthalten:
 
 ```json
 {
   "quizId": "beispielquiz",
-  "nutzerkennung": "teilnehmer-01",
-  "abgeschlossenAm": "2026-12-03T12:34:56.000Z",
-  "ergebnisse": []
+  "userId": "teilnehmer-01",
+  "completedAt": "2026-12-03T12:34:56.000Z",
+  "results": []
 }
 ```
 
@@ -202,11 +218,11 @@ Der Dateiname verwendet UTC. JSON und Markdown haben in der Regel denselben Basi
 Kurze Funktionstests bei laufendem Backend:
 
 ```bash
-curl -i http://127.0.0.1:8080/api/ergebnisse \
+curl -i http://127.0.0.1:8080/api/results \
   -H 'Content-Type: application/json' \
-  -d '{"quizId":"testquiz","nutzerkennung":"testnutzer","ergebnisse":[]}'
+  -d '{"quizId":"testquiz","userId":"testnutzer","results":[]}'
 
-curl -i http://127.0.0.1:8080/api/ergebnisse \
+curl -i http://127.0.0.1:8080/api/results \
   -H 'Content-Type: text/markdown; charset=utf-8' \
   -H 'X-Quiz-Id: testquiz' \
   -H 'X-Quiz-User: testnutzer' \

@@ -219,31 +219,31 @@
 
     const quizData = [
       {
-        inhalt: `
+        content: `
 ## Erste Station
 Lies dir den Text durch und beantworte die Frage.
         `,
-        frage: "Welches Wort wird hier **fett** dargestellt?",
-        antwort: "fett", // Optional für automatische Auswertung im Hintergrund
-        tipp: "Schau dir die Frage genau an."
+        question: "Welches Wort wird hier **fett** dargestellt?",
+        answer: "fett", // Optional für automatische Auswertung im Hintergrund
+        hint: "Schau dir die Frage genau an."
       },
       {
-        inhalt: `
+        content: `
 ## Zweite Station
 Auch ohne vorherige Prüfung geht es hier direkt weiter.
         `,
-        frage: "Was ergibt 5 + 3 × 2?",
-        antwort: "11",
-        tipp: "Punkt- vor Strichrechnung beachten."
+        question: "Was ergibt 5 + 3 × 2?",
+        answer: "11",
+        hint: "Punkt- vor Strichrechnung beachten."
       },
       {
-        inhalt: `
+        content: `
 ## Letzte Station
 Gleich werden deine Antworten abgeschickt.
         `,
-        frage: "Wie heißt die Hauptstadt von Deutschland?",
-        antwort: "Berlin",
-        tipp: ""
+        question: "Wie heißt die Hauptstadt von Deutschland?",
+        answer: "Berlin",
+        hint: ""
       }
     ];
 
@@ -273,8 +273,8 @@ Gleich werden deine Antworten abgeschickt.
       el("step-counter").textContent = `Seite ${index + 1} von ${quizData.length}`;
       el("step-percent").textContent = `${pct}%`;
       el("progress-bar").style.width = `${pct}%`;
-      el("markdown-content").innerHTML = mdToHtml(data.inhalt);
-      el("question-text").textContent = data.frage;
+      el("markdown-content").innerHTML = mdToHtml(data.content);
+      el("question-text").textContent = data.question;
       el("answer-input").value = "";
       el("hint-box").style.display = "none";
 
@@ -282,26 +282,26 @@ Gleich werden deine Antworten abgeschickt.
       el("next-btn").textContent = (index === quizData.length - 1) ? "Abschließen & Absenden ✔" : "Weiter ➔";
 
       // Tipp-Button direkt anzeigen, falls ein Tipp existiert
-      el("hint-btn").style.display = (data.tipp && data.tipp.trim() !== "") ? "inline-block" : "none";
+      el("hint-btn").style.display = (data.hint && data.hint.trim() !== "") ? "inline-block" : "none";
       el("answer-input").focus();
     }
 
     el("hint-btn").addEventListener("click", () => {
-      el("hint-box").innerHTML = `<strong>💡 Tipp:</strong> ${quizData[currentStep].tipp}`;
+      el("hint-box").innerHTML = `<strong>💡 Tipp:</strong> ${quizData[currentStep].hint}`;
       el("hint-box").style.display = "block";
     });
 
     el("quiz-form").addEventListener("submit", e => {
       e.preventDefault();
       const givenAnswer = el("answer-input").value.trim();
-      const expectedAnswer = (quizData[currentStep].antwort || "").trim();
+      const expectedAnswer = (quizData[currentStep].answer || "").trim();
 
       // Antwort protokollieren
       userResults.push({
-        seite: currentStep + 1,
-        frage: quizData[currentStep].frage,
-        eingabe: givenAnswer,
-        korrekt: expectedAnswer ? (givenAnswer.toLowerCase() === expectedAnswer.toLowerCase()) : null
+        step: currentStep + 1,
+        question: quizData[currentStep].question,
+        input: givenAnswer,
+        correct: expectedAnswer ? (givenAnswer.toLowerCase() === expectedAnswer.toLowerCase()) : null
       });
 
       currentStep++;
@@ -323,8 +323,8 @@ Gleich werden deine Antworten abgeschickt.
       statusEl.textContent = "Antworten werden übermittelt...";
 
       const payload = {
-        zeitstempel: new Date().toISOString(),
-        ergebnisse: userResults
+        timestamp: new Date().toISOString(),
+        results: userResults
       };
 
       try {
