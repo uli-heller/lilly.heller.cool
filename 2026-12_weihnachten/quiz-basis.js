@@ -85,6 +85,7 @@
       postUrl: quizElement.getAttribute("post-url") || "/api/results",
       authUrl: quizElement.hasAttribute("auth-url") ? quizElement.getAttribute("auth-url") : "/api/user",
       userId: quizElement.getAttribute("user-id") || "",
+      loginButtonText: quizElement.getAttribute("login-button-text") || "Quiz starten ➔",
       postEachAnswer: parseBoolean(quizElement.getAttribute("post-each-answer")),
       postFormat: quizElement.getAttribute("post-format") || "json",
       showFinalDocument: parseBoolean(quizElement.getAttribute("show-final-document")),
@@ -98,6 +99,7 @@
     postUrl,
     authUrl: typeof authUrl !== "undefined" ? authUrl : "/api/user",
     userId: typeof userId !== "undefined" ? userId : "",
+    loginButtonText: typeof loginButtonText !== "undefined" ? loginButtonText : "Quiz starten ➔",
     postEachAnswer: typeof postEachAnswer !== "undefined" && parseBoolean(postEachAnswer),
     postFormat: typeof postFormat !== "undefined" ? postFormat : "json",
     showFinalDocument: typeof showFinalDocument !== "undefined" && parseBoolean(showFinalDocument),
@@ -123,7 +125,7 @@
         <form id="login-form">
           <label for="user-id">Nutzerkennung</label>
           <input type="text" id="user-id" placeholder="z. B. teilnehmer-01" required maxlength="100" autocomplete="username">
-          <button type="submit">Quiz starten ➔</button>
+          <button type="submit" id="login-submit">Quiz starten ➔</button>
         </form>
       </article>
       <div id="quiz-area" style="display: none;">
@@ -346,6 +348,7 @@
   let pendingNextPageId = "";
   let sendQueue = Promise.resolve();
   const el = id => document.getElementById(id);
+  el("login-submit").textContent = quizConfig.loginButtonText;
 
   function getAnswerRules(data) {
     if (Array.isArray(data.answers) && data.answers.length) return data.answers;
