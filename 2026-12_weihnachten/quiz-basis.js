@@ -264,8 +264,28 @@
 
   addBranding();
 
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
   function mdToHtml(md) {
-    let html = md.trim()
+    const codeBlocks = [];
+    const source = md.trim().replace(/^([ \t]*)```[^\n`]*\r?\n([\s\S]*?)^[ \t]*```[ \t]*$/gim, (match, indent, code) => {
+      const marker = `@@QUIZ_CODE_BLOCK_${codeBlocks.length}@@`;
+      const normalizedCode = code.replace(/\r\n?/g, "\n").replace(/\n$/, "")
+        .split("\n")
+        .map(line => line.startsWith(indent) ? line.slice(indent.length) : line)
+        .join("\n");
+      codeBlocks.push(
+        `<div class="code-block"><div class="code-block-toolbar"><button type="button" class="copy-code-btn">Code kopieren</button></div><pre><code>${escapeHtml(normalizedCode)}</code></pre></div>`
+      );
+      return marker;
+    });
+
+    let html = source
       .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">')
       .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>')
       .replace(/^### (.*$)/gim, '<h3>$1</h3>')
@@ -276,8 +296,50 @@
       .replace(/`([^`]+)`/g, '<code style="background:#f1f5f9;padding:2px 5px;border-radius:4px;">$1</code>')
       .replace(/^\s*[-*] (.*$)/gim, '<li>$1</li>')
       .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
-    return html.split(/\n\n+/).map(b => b.trim().startsWith('<') ? b : `<p>${b.replace(/\n/g, '<br>')}</p>`).join('\n');
+    return html.split(/\n\n+/).map(block => {
+      const trimmed = block.trim();
+      const marker = trimmed.match(/^@@QUIZ_CODE_BLOCK_(\d+)@@$/);
+      if (marker) return codeBlocks[Number(marker[1])];
+      return trimmed.startsWith('<') ? trimmed : `<p>${trimmed.replace(/\n/g, '<br>')}</p>`;
+    }).join('\n');
   }
+
+  async function copyText(text) {
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return;
+      } catch {
+        // Bei nicht sicheren Origins oder fehlender Berechtigung: klassische Kopie.
+      }
+    }
+
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.append(textarea);
+    textarea.select();
+    const copied = document.execCommand("copy");
+    textarea.remove();
+    if (!copied) throw new Error("Kopieren wurde vom Browser abgelehnt");
+  }
+
+  document.addEventListener("click", async event => {
+    const button = event.target.closest(".copy-code-btn");
+    if (!button) return;
+
+    const code = button.closest(".code-block").querySelector("code").textContent;
+    try {
+      await copyText(code);
+      button.textContent = "Kopiert!";
+    } catch {
+      button.textContent = "Kopieren fehlgeschlagen";
+    }
+    setTimeout(() => {
+      if (button.isConnected) button.textContent = "Code kopieren";
+    }, 2000);
+  });
 
   let currentStep = 0, currentAttempts = [], allResults = [];
   let currentUser = "";

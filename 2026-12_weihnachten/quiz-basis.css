@@ -81,6 +81,45 @@ body {
   padding-left: 1.4rem;
 }
 
+.code-block {
+  margin: 1rem 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #0f172a;
+}
+
+.code-block-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.45rem 0.5rem 0;
+}
+
+.copy-code-btn {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.8rem;
+  background: #334155;
+  color: #fff;
+}
+
+.copy-code-btn:hover {
+  background: #475569;
+}
+
+.code-block pre {
+  margin: 0;
+  padding: 0.65rem 1rem 1rem;
+  overflow-x: auto;
+  color: #e2e8f0;
+  line-height: 1.5;
+  tab-size: 4;
+}
+
+.code-block pre code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 0.9rem;
+  white-space: pre;
+}
+
 hr {
   border: 0;
   border-top: 1px solid var(--border);
