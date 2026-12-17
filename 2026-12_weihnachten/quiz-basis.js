@@ -273,7 +273,13 @@
       .replace(/>/g, "&gt;");
   }
 
-  function mdToHtml(md) {
+  function decodeHtmlEntities(value) {
+    const textarea = document.createElement("textarea");
+    textarea.innerHTML = value;
+    return textarea.value;
+  }
+
+  function mdToHtml(md, decodeCodeEntities = false) {
     const codeBlocks = [];
     const source = md.trim().replace(/^([ \t]*)```[^\n`]*\r?\n([\s\S]*?)^[ \t]*```[ \t]*$/gim, (match, indent, code) => {
       const marker = `@@QUIZ_CODE_BLOCK_${codeBlocks.length}@@`;
@@ -281,8 +287,9 @@
         .split("\n")
         .map(line => line.startsWith(indent) ? line.slice(indent.length) : line)
         .join("\n");
+      const codeText = decodeCodeEntities ? decodeHtmlEntities(normalizedCode) : normalizedCode;
       codeBlocks.push(
-        `<div class="code-block"><div class="code-block-toolbar"><button type="button" class="copy-code-btn">Code kopieren</button></div><pre><code>${escapeHtml(normalizedCode)}</code></pre></div>`
+        `<div class="code-block"><div class="code-block-toolbar"><button type="button" class="copy-code-btn">Code kopieren</button></div><pre><code>${escapeHtml(codeText)}</code></pre></div>`
       );
       return marker;
     });
@@ -454,7 +461,7 @@
     el("step-counter").textContent = `Seite ${index + 1} von ${quizPages.length}`;
     el("step-percent").textContent = `${pct}%`;
     el("progress-bar").style.width = `${pct}%`;
-    el("markdown-content").innerHTML = mdToHtml(data.content);
+    el("markdown-content").innerHTML = mdToHtml(data.content, Boolean(quizElement));
     el("question-text").textContent = data.question;
 
     answerInput.value = "";
