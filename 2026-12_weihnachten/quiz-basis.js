@@ -53,6 +53,7 @@
             showHint: parseBoolean(buttonElement.getAttribute("show-hint"))
           })),
           continueOnWrongAnswer: parseBoolean(childText(page, "continue-on-wrong-answer")),
+          continueOnCorrectAnswer: parseBoolean(childText(page, "continue-on-correct-answer")),
           rows: numberAttribute(answerSource, "rows"),
           hints: directChild(page, "hints")
             ? Array.from(directChild(page, "hints").children)
@@ -582,6 +583,7 @@
       pageId: quizPages[currentStep].pageId,
       question: quizPages[currentStep].question,
       continueOnWrongAnswer: parseBoolean(quizPages[currentStep].continueOnWrongAnswer),
+      continueOnCorrectAnswer: parseBoolean(quizPages[currentStep].continueOnCorrectAnswer),
       finalAnswer: finalVal,
       correct: isCorrect,
       attemptCount: currentAttempts.length,
@@ -792,7 +794,7 @@
     const isCorrect = answerRules.length ? Boolean(matchedAnswer) : null;
     currentAttempts.push({ input: userVal, correct: isCorrect, timestamp: new Date().toISOString() });
 
-    if (parseBoolean(data.continueOnWrongAnswer)) {
+    if (parseBoolean(data.continueOnWrongAnswer) || (isCorrect && parseBoolean(data.continueOnCorrectAnswer))) {
       recordStepResult(userVal, isCorrect);
       saveIntermediateResults();
       goNext(matchedAnswer?.next || "");
