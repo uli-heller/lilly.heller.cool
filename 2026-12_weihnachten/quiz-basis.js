@@ -159,6 +159,7 @@
               <div class="button-group">
                 <button type="submit" id="action-btn">Antwort prüfen</button>
                 <button type="button" id="hint-btn" class="secondary" style="display: none;">💡 Hilfestellung anzeigen</button>
+                <button type="button" id="reset-btn" class="secondary">Neu starten</button>
               </div>
             </form>
             <div id="feedback-box" class="feedback"></div>
@@ -894,5 +895,10 @@
   }
 
   el("restart-btn").addEventListener("click", restartQuiz);
+  el("reset-btn").addEventListener("click", () => {
+    if (window.confirm("Quiz wirklich neu starten? Alle bisherigen Eingaben auf diesem Gerät gehen verloren.")) {
+      restartQuiz();
+    }
+  });
   initializeQuiz();
 })();
