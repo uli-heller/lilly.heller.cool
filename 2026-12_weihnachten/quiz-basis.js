@@ -37,15 +37,27 @@
         const type = answerSource?.getAttribute("type") || (buttonElements.length ? "buttons" : "text");
         const answers = answersElement ? Array.from(answersElement.children)
           .filter(child => child.localName === "answer")
-          .map(answerElement => ({
-            match: answerElement.getAttribute("match") || "",
-            next: answerElement.getAttribute("next") || ""
-          })) : [];
+          .map(answerElement => {
+            let match = answerElement.getAttribute("match") || "";
+            const isRegex = parseBoolean(answerElement.getAttribute("regex"));
+            if (isRegex && match) match = `/${match}/`; // wrap für testAnswerRule
+            return {
+              match,
+              next: answerElement.getAttribute("next") || ""
+            };
+          }) : [];
         const data = {
           pageId: page.getAttribute("pageId") || page.getAttribute("page-id") || page.getAttribute("id") || "",
           content: normalizedContent(directChild(page, "content")),
           question: childText(page, "question"),
-          answer: !answersElement && type === "text" ? childText(page, "answer") : answerSource?.getAttribute("answer") || "",
+          answer: (() => {
+            if (answersElement || type !== "text") return answerSource?.getAttribute("answer") || "";
+            const ansEl = directChild(page, "answer");
+            let match = ansEl ? ansEl.textContent.trim() : "";
+            const isRegex = ansEl && parseBoolean(ansEl.getAttribute("regex"));
+            if (isRegex && match) match = `/${match}/`;
+            return match;
+          })(),
           answers,
           buttons: buttonElements.map(buttonElement => ({
             text: buttonElement.getAttribute("text") || buttonElement.textContent.trim(),
@@ -400,6 +412,38 @@
     return data.answer !== undefined && String(data.answer).trim()
       ? [{ match: String(data.answer), next: "" }]
       : [];
+  }
+
+  // Prüft ob ein String ein Regex-Pattern ist (/pattern/flags)
+  function isRegexPattern(str) {
+    return typeof str === "string" && str.length >= 2 && str.startsWith("/") && str.lastIndexOf("/") === str.length - 1;
+  }
+
+  // Extrahiert Pattern und Flags aus /pattern/flags
+  function parseRegexPattern(str) {
+    const lastSlash = str.lastIndexOf("/");
+    const pattern = str.slice(1, lastSlash);
+    const flags = str.slice(lastSlash + 1);
+    return { pattern, flags };
+  }
+
+  // Testet einen Wert gegen eine Antwort-Regel (exact oder regex)
+  function testAnswerRule(ruleMatch, userValue) {
+    const matchStr = String(ruleMatch ?? "").trim();
+    const userStr = String(userValue ?? "").trim();
+
+    if (isRegexPattern(matchStr)) {
+      try {
+        const { pattern, flags } = parseRegexPattern(matchStr);
+        const regex = new RegExp(pattern, flags);
+        return regex.test(userStr);
+      } catch {
+        // Ungültiges Regex -> fallback auf exact match
+        return matchStr.toLowerCase() === userStr.toLowerCase();
+      }
+    }
+    // Default: case-insensitive exact match
+    return matchStr.toLowerCase() === userStr.toLowerCase();
   }
 
   function getButtons(data) {
@@ -822,7 +866,7 @@
     const userVal = answerField.value.trim();
     const answerRules = getAnswerRules(data);
     const matchedAnswer = answerRules.find(answerRule =>
-      String(answerRule.match ?? "").trim().toLowerCase() === userVal.toLowerCase()
+      testAnswerRule(answerRule.match, userVal)
     );
     const isCorrect = answerRules.length ? Boolean(matchedAnswer) : null;
     currentAttempts.push({ input: userVal, correct: isCorrect, timestamp: new Date().toISOString() });
