@@ -133,6 +133,38 @@ main {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
 }
 
+/* Kompakte Listen überall im Quiz */
+.quiz-card ul,
+.quiz-card ol,
+main ul,
+main ol {
+  margin: 0.35rem 0 0.75rem;
+  padding-left: 1.4rem;
+}
+
+.quiz-card li,
+main li {
+  margin: 0 0 0.25rem 0;
+  padding: 0;
+  line-height: 1.4;
+}
+
+/* Jegliche Absätze oder Container innerhalb von Listenpunkten ohne Abstand */
+.quiz-card li p,
+main li p {
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline;
+}
+
+/* Falls der Parser <br>-Tags nach jedem Punkt einfügt */
+.quiz-card li > br:last-child,
+main li > br:last-child,
+.quiz-card ul > br,
+main ul > br {
+  display: none;
+}
+
 hr {
   border-top-color: #ffec99;
 }

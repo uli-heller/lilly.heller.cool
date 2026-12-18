@@ -268,6 +268,9 @@
 
   addBranding();
 
+  /*
+   * Nur für Code-Blöcke!
+   */
   function escapeHtml(value) {
     return String(value)
       .replace(/&/g, "&amp;")
@@ -283,7 +286,18 @@
 
   function mdToHtml(md, decodeCodeEntities = false) {
     const codeBlocks = [];
-    const source = md.trim().replace(/^([ \t]*)```[^\n`]*\r?\n([\s\S]*?)^[ \t]*```[ \t]*$/gim, (match, indent, code) => {
+    const inlineCodes = [];
+
+    // Einfaches Escape nur für HTML-Sicherheit (keine Pfeil-Umwandlung)
+    function escapeHtmlBasic(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    // 1. Code-Blöcke extrahieren
+    let source = md.trim().replace(/^([ \t]*)```[^\n`]*\r?\n([\s\S]*?)^[ \t]*```[ \t]*$/gim, (match, indent, code) => {
       const marker = `@@QUIZ_CODE_BLOCK_${codeBlocks.length}@@`;
       const normalizedCode = code.replace(/\r\n?/g, "\n").replace(/\n$/, "")
         .split("\n")
@@ -296,6 +310,21 @@
       return marker;
     });
 
+    // 2. Inline-Code extrahieren (Backticks) - vor Pfeil-Ersetzung!
+    // WICHTIG: Erst HTML-Entities decodieren (Browser liefert -&gt;), dann nur Basis-Escape
+    source = source.replace(/`([^`]+)`/g, (match, code) => {
+      const marker = `@@QUIZ_INLINE_CODE_${inlineCodes.length}@@`;
+      const decoded = decodeHtmlEntities(code); // -&gt; -> ->
+      inlineCodes.push(`<code style="background:#f1f5f9;padding:2px 5px;border-radius:4px;">${escapeHtmlBasic(decoded)}</code>`);
+      return marker;
+    });
+
+    // 3. Pfeile im restlichen Markdown ersetzen (nicht in Code-Blöcken, nicht in Inline-Code)
+    source = source
+      .replace(/-&gt;/g, "&rarr;")
+      .replace(/=&gt;/g, "&rArr;");
+
+    // 4. Restliches Markdown verarbeiten
     let html = source
       .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">')
       .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>')
@@ -304,9 +333,13 @@
       .replace(/^# (.*$)/gim, '<h1>$1</h1>')
       .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
       .replace(/\*(.*?)\*/g, '<em>$1</em>')
-      .replace(/`([^`]+)`/g, '<code style="background:#f1f5f9;padding:2px 5px;border-radius:4px;">$1</code>')
       .replace(/^\s*[-*] (.*$)/gim, '<li>$1</li>')
       .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+
+    // 5. Inline-Code-Marker durch echte HTML ersetzen
+    html = html.replace(/@@QUIZ_INLINE_CODE_(\d+)@@/g, (match, idx) => inlineCodes[Number(idx)]);
+
+    // 6. Blöcke zusammenfügen (Code-Block-Marker ersetzen)
     return html.split(/\n\n+/).map(block => {
       const trimmed = block.trim();
       const marker = trimmed.match(/^@@QUIZ_CODE_BLOCK_(\d+)@@$/);

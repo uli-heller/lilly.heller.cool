@@ -259,6 +259,8 @@ Noch eine letzte Frage zum Abschluss.
     // ================= PROGRAMMLOGIK =================
     function mdToHtml(md) {
       let html = md.trim()
+        .replace(/->/g, "&rarr;")
+        .replace(/=>/g, "&rArr;")
         .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1">')
         .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>')
         .replace(/^### (.*$)/gim, '<h3>$1</h3>')
