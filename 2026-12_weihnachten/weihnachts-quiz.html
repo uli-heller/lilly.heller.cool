@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz-Beispiel: Dokument</title>
+  <link rel="stylesheet" href="quiz-basis.css">
+  <link rel="stylesheet" href="quiz-styling.css">
+</head>
+
+<body>
+  <!-- Variante 2: Dasselbe Quiz wird als Dokument definiert. -->
+  <quiz
+    id="beispielquiz"
+    user-id="anonymous"
+    login-button-text="Starten"
+    post-url="https://quiz-results.heller.cool/api/results"
+    post-each-answer="n"
+    post-format="both"
+    show-final-document="y"
+    hidden
+  >
+    <page pageId="start">
+      <content>
+        ## Start (Button)
+        Ein Klick auf den Button führt zur angegebenen Seite. Ein Hilfe-Button zeigt stattdessen den nächsten Hinweis.
+        
+        - Rechtspfeil:  -> - `->`
+        - Doppelpfeil:  => - `=>`
+        
+        Codeblock:
+
+        ```
+        ->
+        =>
+        ```
+        
+      </content>
+      <question>Soll das Quiz starten?</question>
+      <answers>
+        <button text="OK" next="station-1"></button>
+        <button text="Hilfe" show-hint="y"></button>
+        <button text="Direkt abschließen" next="end"></button>
+      </answers>
+      <hints>
+        <hint>Zum Starten auf „OK“ klicken.</hint>
+        <hint>Der Button „Hilfe“ führt nicht zur nächsten Seite.</hint>
+      </hints>
+    </page>
+
+    <page pageId="station-1">
+      <content>
+        ## Station 1 (Pflicht-Frage)
+        Hier geht es **nur weiter**, wenn die richtige Antwort eingegeben wird.
+      </content>
+      <question>Welches Wort wird im Text oben fett dargestellt?</question>
+      <success-message>✅ Genau! „fett“ ist der gesuchte Begriff.</success-message>
+      <answers>
+        <answer match="fett" next="station-2"></answer>
+      </answers>
+      <continue-on-wrong-answer>n</continue-on-wrong-answer>
+      <continue-on-correct-answer>y</continue-on-correct-answer>
+      <hints>
+        <hint>Schau dir den Satz genau an.</hint>
+        <hint>Das gesuchte Wort besteht aus vier Buchstaben.</hint>
+      </hints>
+    </page>
+
+    <page pageId="station-2">
+      <content>
+        ## Station 2 (Freie Frage)
+        Hier geht es **sofort weiter**, egal was eingegeben wird.
+      </content>
+      <question>Was ergibt 5 + 3 × 2?</question>
+      <answers>
+        <answer match="11" next="freitext"></answer>
+      </answers>
+      <continue-on-wrong-answer>y</continue-on-wrong-answer>
+      <hints>
+        <hint>Punkt- vor Strichrechnung beachten.</hint>
+      </hints>
+    </page>
+
+    <page pageId="freitext">
+      <content>
+        ## Freitext (mehrzeilig)
+        Die sichtbare Höhe des Eingabefelds wird über <code>rows</code> festgelegt.
+      </content>
+      <question>Was nimmst du aus diesem Quiz mit?</question>
+      <answers type="multiline" rows="5"></answers>
+      <continue-on-wrong-answer>y</continue-on-wrong-answer>
+    </page>
+
+    <page pageId="station-3">
+      <content>
+        ## Station 3 (Auswahlbox)
+        Wähle eine der vorgegebenen Antworten aus.
+      </content>
+      <question>Was ist dein Lieblingsobst?</question>
+      <answers type="select">
+        <answer match="Apfel" next="station-4"></answer>
+        <answer match="Birne" next="station-4"></answer>
+        <answer match="Kirsche" next="station-4"></answer>
+      </answers>
+      <continue-on-wrong-answer>y</continue-on-wrong-answer>
+      <hints></hints>
+    </page>
+
+    <page pageId="station-4">
+      <content>
+        ## Station 4 (Skala)
+        Bewege den Schieberegler auf den Wert, der am besten passt.
+      </content>
+      <question>Wie gut gefallen dir Tulpen?</question>
+      <answers
+        type="scale"
+        minimum="0"
+        maximum="100"
+        start-value="50"
+        step="1"
+        minimum-label="überhaupt nicht"
+        maximum-label="toll, es gibt nix besseres"
+      >
+        <answer match="50" next="station-5"></answer>
+      </answers>
+      <continue-on-wrong-answer>y</continue-on-wrong-answer>
+      <hints></hints>
+    </page>
+
+    <page pageId="station-5" success-message="✅ Berlin – damit hast du das Quiz abgeschlossen!">
+      <content>
+        ## Station 5 (Abschluss)
+        Noch eine Pflicht-Frage zum Schluss.
+      </content>
+      <question>Wie heißt die Hauptstadt von Deutschland?</question>
+      <answers>
+        <answer match="Berlin"></answer>
+      </answers>
+      <continue-on-wrong-answer>n</continue-on-wrong-answer>
+      <hints></hints>
+    </page>
+  </quiz>
+
+  <!-- Darstellung und Logik sind für beide Definitionen identisch. -->
+  <script src="quiz-styling.js"></script>
+  <script src="quiz-basis.js"></script>
+</body>
+
+</html>
