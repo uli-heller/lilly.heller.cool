@@ -5,6 +5,7 @@
       Mama:  27
       Lilly: 42
       Mama:  93
+      Lilly: 65
     -->
 <head>
   <meta charset="UTF-8">
@@ -188,7 +189,7 @@ age>
       <hints></hints>
     </page>
 
-    <page pageId="alte-schmiede">
+    <page pageId="alte-schmiede" show-hint-button="y" hint-button-text="💡 Hilfe anzeigen">
       <content>
         ## Alte Schmiede
         Als nächstes müssen wir die alte Schmiede finden.
@@ -205,7 +206,31 @@ age>
       </answers>
       <continue-on-wrong-answer>n</continue-on-wrong-answer>
       <success-message>✅ Richtig! Die Mama darf Päckchen "42" öffnen!</success-message>
-      <hints></hints>
+      <hints>
+	<hint>Wenn ihr bei der Kirche steht und hangabwärts schaut, dann rechts halten!</hint>
+      </hints>
+    </page>
+
+    <page pageId="wanderweg" show-hint-button="y" hint-button-text="💡 Hilfe anzeigen">
+      <content>
+        ## Wanderweg
+	Überraschenderweise gibt es in Kornwestheim einen
+	Wanderweg. Wir müssen das Wanderzeichen finden.
+	Auf dem Wanderzeichen steht der Name des Wanderweges.
+	Es befindet sich "hangabwärts"!
+      </content>
+      <question>Wie heißt der Wanderweg?</question>
+      <answers>
+        <answer match="martini" next="gras"></answer>
+        <answer match="viasanctimartini" next="gras"></answer>
+      </answers>
+      <continue-on-wrong-answer>n</continue-on-wrong-answer>
+      <success-message>✅ Richtig! Die Lilly darf Päckchen "65" öffnen!</success-message>
+      <hints>
+	<hint>Bergab bis zum Ende der Adlerstrasse!</hint>
+	<hint>Bei der Kreuzung kann man es finden!</hint>
+	<hint>Wanderzeichen hängt etwas hoch!</hint>
+      </hints>
     </page>
 
     <page pageId="station-5" success-message="✅ Berlin – damit hast du das Quiz abgeschlossen!">
