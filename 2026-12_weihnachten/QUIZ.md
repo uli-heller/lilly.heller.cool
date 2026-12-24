@@ -110,3 +110,41 @@ Der Button lässt sich bei Bedarf abschalten:
 - JavaScript-Variante: `const showBackButton = "n";`
 
 Standard ist `"y"` (eingeschaltet).
+
+## Hilfe per Knopf anzeigen
+
+Standardmäßig erscheint der Hilfebutton nur bei Seiten mit
+`continue-on-wrong-answer="y"`; die Hinweise werden dort außerdem automatisch
+nach falschen Antworten eingeblendet. Mit `show-hint-button="y"` auf einer
+`<page>` (bzw. `showHintButton: true` in `pages`) ist der Button **immer**
+verfügbar, auch wenn `continue-on-wrong-answer="n"` gilt – die Hilfe kann dann
+schon vor der ersten Antwort per Klick eingeblendet werden:
+
+```html
+<page pageId="alte-schmiede" show-hint-button="y" hint-button-text="💡 Hilfe anzeigen">
+  ...
+  <continue-on-wrong-answer>n</continue-on-wrong-answer>
+  <hints>
+    <hint>Wenn ihr bei der Kirche steht und hangabwärts schaut, dann rechts halten!</hint>
+  </hints>
+</page>
+```
+
+In der JavaScript-Variante:
+
+```js
+{
+  pageId: "alte-schmiede",
+  showHintButton: true,
+  hintButtonText: "💡 Hilfe anzeigen",
+  continueOnWrongAnswer: "n",
+  hints: ["Wenn ihr bei der Kirche steht und hangabwärts schaut, dann rechts halten!"]
+}
+```
+
+`hint-button-text` / `hintButtonText` ist optional; ohne Angabe bleibt der
+bisherige Text („💡 Hilfestellung anzeigen“, bei mehreren Hinweisen Plural).
+Umgekehrt blendet `show-hint-button="n"` / `showHintButton: false` den Button
+auch dann aus, wenn `continue-on-wrong-answer="y"` gesetzt ist. Ein Klick auf
+den Button zeigt alle Hinweise der Seite an und speichert diesen Zustand im
+Fortschritt.

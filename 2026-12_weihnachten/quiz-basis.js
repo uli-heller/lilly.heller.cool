@@ -73,6 +73,9 @@
           })),
           continueOnWrongAnswer: parseBoolean(childText(page, "continue-on-wrong-answer")),
           continueOnCorrectAnswer: parseBoolean(childText(page, "continue-on-correct-answer")),
+          showHintButton: page.hasAttribute("show-hint-button")
+            ? parseBoolean(page.getAttribute("show-hint-button")) : undefined,
+          hintButtonText: page.getAttribute("hint-button-text") || "",
           rows: numberAttribute(answerSource, "rows"),
           hints: directChild(page, "hints")
             ? Array.from(directChild(page, "hints").children)
@@ -501,6 +504,13 @@
       || DEFAULT_SUCCESS_MESSAGE;
   }
 
+  // Ohne Angabe bleibt das bisherige Verhalten: Hilfebutton nur bei continueOnWrongAnswer.
+  function wantsHintButton(data) {
+    return data.showHintButton !== undefined
+      ? parseBoolean(data.showHintButton)
+      : parseBoolean(data.continueOnWrongAnswer);
+  }
+
   function isMultiline(data) {
     return data.type === "multiline"
       || ((!data.type || data.type === "text") && data.rows !== undefined);
@@ -670,19 +680,18 @@
     el("hint-box").style.display = "none";
     el("next-btn").style.display = "none";
     el("back-btn").style.display = quizConfig.showBackButton && pageHistory.length > 1 ? "inline-block" : "none";
-    el("hint-btn").textContent = hints.length > 1 ? "💡 Hilfestellungen anzeigen" : "💡 Hilfestellung anzeigen";
+    el("hint-btn").textContent = data.hintButtonText
+      || (hints.length > 1 ? "💡 Hilfestellungen anzeigen" : "💡 Hilfestellung anzeigen");
     if (isButtons) {
       el("action-btn").style.display = "none";
-      el("hint-btn").style.display = "none";
     } else if (!parseBoolean(data.continueOnWrongAnswer)) {
       el("action-btn").textContent = "Antwort prüfen";
       el("action-btn").style.display = "inline-block";
-      el("hint-btn").style.display = "none";
     } else {
       el("action-btn").textContent = (index === quizPages.length - 1) ? "Abschließen & Absenden ✔" : "Weiter ➔";
       el("action-btn").style.display = "inline-block";
-      el("hint-btn").style.display = hints.length ? "inline-block" : "none";
     }
+    el("hint-btn").style.display = !isButtons && wantsHintButton(data) && hints.length ? "inline-block" : "none";
     (isButtons ? answerButtons.querySelector("button") : isSelection ? answerSelect : isScale ? answerScale : isMultilineAnswer ? answerTextarea : answerInput)?.focus();
 
     if (progress) {
@@ -973,9 +982,12 @@
       el("feedback-box").textContent = "❌ Das ist leider nicht richtig. Versuche es noch einmal!";
       el("feedback-box").className = "feedback error";
       el("feedback-box").style.display = "block";
-      currentHintCount = Math.min(currentAttempts.length, getHints(data).length);
-      showHints(getHints(data).slice(0, currentHintCount));
-      el("hint-btn").style.display = "none";
+      const hints = getHints(data);
+      currentHintCount = Math.max(currentHintCount, Math.min(currentAttempts.length, hints.length));
+      showHints(hints.slice(0, currentHintCount));
+      el("hint-btn").style.display =
+        data.showHintButton !== undefined && parseBoolean(data.showHintButton) && hints.length
+          ? "inline-block" : "none";
       saveProgress();
     }
   });
