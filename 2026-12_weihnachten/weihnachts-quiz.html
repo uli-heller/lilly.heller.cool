@@ -11,6 +11,7 @@
       Lilly: 99
       Mama:  98
       Lilly: 5
+      Lilly: 55
     -->
 <head>
   <meta charset="UTF-8">
@@ -344,13 +345,15 @@ age>
         Wir haben in Kornwestheim auch einen tollen Teich!
         Finde ihn und das markierte Schild!
         
+        ![Park](park.jpg)
+	
         ![Teich](teich.jpg)
 
 	Auf dem Schild sind Tiere abgebildet!
       </content>
       <question>Welches ist das kleinste Tier?</question>
       <answers>
-        <answer match="ente" next="weiter"></answer>
+        <answer match="ente" next="hund"></answer>
       </answers>
       <continue-on-wrong-answer>n</continue-on-wrong-answer>
       <success-message>✅ Richtig! Die Lilly darf Päckchen "5" öffnen!</success-message>
@@ -362,17 +365,43 @@ age>
 -->
     </page>
 
-    <page pageId="station-5" success-message="✅ Berlin – damit hast du das Quiz abgeschlossen!">
+    <page pageId="hund" show-hint-button="y" hint-button-text="💡 Hilfe anzeigen">
       <content>
-        ## Station 5 (Abschluss)
-        Noch eine Pflicht-Frage zum Schluss.
+        ## Kompliziert
+
+        Jetzt wird's ganz kompliziert. So ganz sicher weiß ich
+	garnicht, wo man das Schild finden kann? Vielleicht hast Du ja
+	eine Idee?
+        
+        ![Hund](hund.jpg)
+	
       </content>
+      <question>Wie lautet das DRITTE Wort auf dem Schild?</question>
+      <answers>
+        <answer match="dem" next="ende"></answer>
+      </answers>
+      <continue-on-wrong-answer>n</continue-on-wrong-answer>
+      <success-message>✅ Richtig! Die Lilly darf Päckchen "55" öffnen!</success-message>
+<!--
+      <hints>
+        <hint>Treppen hinten links hoch!</hint>
+        <hint>Um's Gebäude rum!</hint>
+      </hints>
+-->
+    </page>
+    <page pageId="ende">
+      <content>
+        ## Ende
+        Leider bin ich jetzt mit meinem Latein am Ende -> auspacken ist angesagt!
+      </content>
+<!--
       <question>Wie heißt die Hauptstadt von Deutschland?</question>
       <answers>
         <answer match="Berlin"></answer>
       </answers>
       <continue-on-wrong-answer>n</continue-on-wrong-answer>
       <hints></hints>
+-->
     </page>
   </quiz>
 
