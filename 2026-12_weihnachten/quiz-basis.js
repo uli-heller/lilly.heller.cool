@@ -46,7 +46,8 @@
             return {
               match,
               next: answerElement.getAttribute("next") || "",
-              successMessage: answerElement.getAttribute("success-message") || ""
+              successMessage: answerElement.getAttribute("success-message") || "",
+              caseSensitive: parseBoolean(answerElement.getAttribute("case-sensitive"))
             };
           }) : [];
         const data = {
@@ -63,6 +64,7 @@
             return match;
           })(),
           answerSuccessMessage: directChild(page, "answer")?.getAttribute("success-message") || "",
+          answerCaseSensitive: parseBoolean(directChild(page, "answer")?.getAttribute("case-sensitive")),
           answers,
           buttons: buttonElements.map(buttonElement => ({
             text: buttonElement.getAttribute("text") || buttonElement.textContent.trim(),
@@ -433,7 +435,12 @@
   function getAnswerRules(data) {
     if (Array.isArray(data.answers) && data.answers.length) return data.answers;
     return data.answer !== undefined && String(data.answer).trim()
-      ? [{ match: String(data.answer), next: "", successMessage: data.answerSuccessMessage || "" }]
+      ? [{
+          match: String(data.answer),
+          next: "",
+          successMessage: data.answerSuccessMessage || "",
+          caseSensitive: Boolean(data.answerCaseSensitive)
+        }]
       : [];
   }
 
@@ -451,7 +458,7 @@
   }
 
   // Testet einen Wert gegen eine Antwort-Regel (exact oder regex)
-  function testAnswerRule(ruleMatch, userValue) {
+  function testAnswerRule(ruleMatch, userValue, caseSensitive = false) {
     const matchStr = String(ruleMatch ?? "").trim();
     const userStr = String(userValue ?? "").trim();
 
@@ -462,11 +469,14 @@
         return regex.test(userStr);
       } catch {
         // Ungültiges Regex -> fallback auf exact match
-        return matchStr.toLowerCase() === userStr.toLowerCase();
+        return caseSensitive
+          ? matchStr === userStr
+          : matchStr.toLowerCase() === userStr.toLowerCase();
       }
     }
-    // Default: case-insensitive exact match
-    return matchStr.toLowerCase() === userStr.toLowerCase();
+    return caseSensitive
+      ? matchStr === userStr
+      : matchStr.toLowerCase() === userStr.toLowerCase();
   }
 
   function getButtons(data) {
@@ -896,7 +906,7 @@
     const userVal = answerField.value.trim();
     const answerRules = getAnswerRules(data);
     const matchedAnswer = answerRules.find(answerRule =>
-      testAnswerRule(answerRule.match, userVal)
+      testAnswerRule(answerRule.match, userVal, answerRule.caseSensitive)
     );
     const isCorrect = answerRules.length ? Boolean(matchedAnswer) : null;
     currentAttempts.push({ input: userVal, correct: isCorrect, timestamp: new Date().toISOString() });

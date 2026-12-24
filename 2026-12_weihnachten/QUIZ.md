@@ -68,3 +68,29 @@ Die Meldung wird in dieser Reihenfolge bestimmt (erster nicht leerer Wert):
 
 Der eigene Text wird unverändert ausgegeben (also ohne automatisch ergänztes
 `✅`) und als reiner Text gesetzt, nicht als HTML.
+
+## Groß-/Kleinschreibung bei Antwortregeln
+
+Antwortregeln werden standardmäßig **ohne** Berücksichtigung von Groß-/Kleinschreibung
+geprüft; die **erste** passende Regel bestimmt das Ziel (`next`). Sollen sich
+Regeln nur durch Groß-/Kleinschreibung unterscheiden, markiere die betroffene
+Regel mit `case-sensitive="y"` (Dokument-Variante) bzw. `caseSensitive: true`
+(JavaScript-Variante):
+
+```html
+<answers>
+  <answer match="Kornwestheim" next="hilfe-1" case-sensitive="y"></answer>
+  <answer match="kornwestheim" next="frage-2" case-sensitive="y"></answer>
+</answers>
+```
+
+```js
+answers: [
+  { match: "Kornwestheim", next: "hilfe-1", caseSensitive: true },
+  { match: "kornwestheim", next: "frage-2", caseSensitive: true }
+]
+```
+
+Für Regex-Regeln (`regex="y"` bzw. `/.../`) steuern die Regex-Flags die
+Groß-/Kleinschreibung: ohne `i` case-sensitiv, mit `i` case-insensitiv.
+Beispiel: `<answer match="^Kornwestheim$" regex="y" next="hilfe-1">`.
