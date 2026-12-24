@@ -220,21 +220,36 @@
     const styling = window.quizStyling || {};
     const main = document.querySelector("main");
     const logo = styling.logo || {};
+    const title = String(styling.title || "").trim();
     const slogan = String(styling.slogan || "").trim();
     const createdAt = String(styling.createdAt || "").trim();
     const copyright = String(styling.copyright || "").trim();
     const confidentiality = String(styling.confidentiality || "").trim();
 
-    if (logo.src || slogan) {
+    if (logo.src || title || slogan) {
       const header = document.createElement("header");
       header.className = "quiz-header";
 
-      if (logo.src) {
-        const image = document.createElement("img");
-        image.className = "quiz-logo";
-        image.src = logo.src;
-        image.alt = logo.alt || "Logo";
-        header.append(image);
+      if (logo.src || title) {
+        const brand = document.createElement("div");
+        brand.className = "quiz-brand";
+
+        if (logo.src) {
+          const image = document.createElement("img");
+          image.className = "quiz-logo";
+          image.src = logo.src;
+          image.alt = logo.alt || "Logo";
+          brand.append(image);
+        }
+
+        if (title) {
+          const titleElement = document.createElement("p");
+          titleElement.className = "quiz-title";
+          titleElement.textContent = title;
+          brand.append(titleElement);
+        }
+
+        header.append(brand);
       }
 
       if (slogan) {

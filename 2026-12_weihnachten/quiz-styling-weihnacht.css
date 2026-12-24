@@ -1,0 +1,119 @@
+/*
+ * Weihnachtsthema „Lillys Weihnachtsrätsel“.
+ * Diese Datei anstelle von quiz-styling.css nach quiz-basis.css einbinden.
+ */
+:root {
+  --primary: #a61c1c;
+  --primary-hover: #861414;
+  --bg: #fdf8f2;
+  --card-bg: #ffffff;
+  --text: #2b1d1d;
+  --muted: #7a5c5c;
+  --border: #ead9d0;
+  --christmas-green: #1b5e3a;
+  --christmas-gold: #c8a032;
+}
+
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 10% 0%, rgba(200, 160, 50, 0.12), transparent 40%),
+    radial-gradient(circle at 90% 0%, rgba(27, 94, 58, 0.08), transparent 35%);
+}
+
+.quiz-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 2px solid var(--christmas-gold);
+}
+
+.quiz-brand {
+  flex: 0 1 auto;
+}
+
+/* Etwa die Größe des bisherigen Fragezeichens im logo.svg (60 × 60 px). */
+.quiz-logo {
+  display: block;
+  flex: 0 0 60px;
+  width: 60px;
+  height: 60px;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(166, 28, 28, 0.18);
+}
+
+.quiz-title {
+  margin: 0;
+  color: var(--primary);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.25rem, 3vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.quiz-slogan {
+  max-width: 55%;
+  margin: 0 0 0 auto;
+  color: var(--christmas-green);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: right;
+}
+
+.quiz-footer {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.quiz-footer-meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+}
+
+.quiz-footer p {
+  margin: 0;
+}
+
+.quiz-footer .quiz-confidentiality {
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+
+@media (max-width: 520px) {
+  .quiz-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .quiz-slogan {
+    margin-left: 0;
+    max-width: 100%;
+    text-align: left;
+  }
+
+  .quiz-footer-meta {
+    flex-direction: column;
+  }
+}
+
+@media print {
+  .quiz-header,
+  .quiz-footer {
+    break-inside: avoid;
+  }
+}
