@@ -80,7 +80,8 @@
 	- Leerzeichen, Satzzeichen, Sonderzeichen weglassen!
       </content>
       <question>Nochmal: In welcher Stadt befinden wir uns?</question>
-      <success-message>✅ Genau! Wir sind in "kornwestheim"</success-mess      <answers>
+      <success-message>✅ Genau! Wir sind in "kornwestheim"</success-message>
+      <answers>
         <answer match="kornwestheim" next="frage-2"></answer>
       </answers>
 age>
@@ -90,16 +91,30 @@ age>
 
     <page pageId="frage-2">
       <content>
-        ## Station 2 (Freie Frage)
-        Hier geht es **sofort weiter**, egal was eingegeben wird.
+        ## Blumenrätsel
+
+	Hier kommt eine schwierigere Aufgabe.
+	Da es um Blumen geht, kann Dir eventuell die Mama helfen!
+	
+        Ein Florist bindet einen bunten Strauß aus Rosen, Tulpen und Sonnenblumen. Dabei gelten folgende Hinweise:
+        - Alle Blumen bis auf 13 sind Rosen.
+        - Alle Blumen bis auf 18 sind Tulpen.
+        - Alle Blumen bis auf 23 sind Sonnenblumen.
       </content>
-      <question>Was ergibt 5 + 3 × 2?</question>
+      <question>Wie viele Blumen befinden sich insgesamt in dem Strauß?</question>
+      <success-message>✅ Richtig! Die Mama darf Päckchen "27" öffnen!</success-message>
       <answers>
         <answer match="11" next="freitext"></answer>
       </answers>
-      <continue-on-wrong-answer>y</continue-on-wrong-answer>
+      <continue-on-wrong-answer>n</continue-on-wrong-answer>
       <hints>
-        <hint>Punkt- vor Strichrechnung beachten.</hint>
+        <hint>Denke "umgekehrt"!</hint>
+        <hint>Wieviele Tulpen und Sonnenblumen gibt es?</hint>
+        <hint>Wieviele Tulpen + Sonnenblumen gibt es?</hint>
+        <hint>Wieviele Rosen + Sonnenblumen gibt es?</hint>
+        <hint>Wieviele Rosen + Tulpen gibt es?</hint>
+        <hint>Wieviele (Tulpen + Sonnenblumen) + (Rosen + Tulpen) + (Rosen + Tulpen) gibt es?</hint>
+        <hint>Linke Seite umsortieren!</hint>
       </hints>
     </page>
 
