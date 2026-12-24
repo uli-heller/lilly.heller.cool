@@ -10,6 +10,7 @@
       Mama:  1
       Lilly: 99
       Mama:  98
+      Lilly: 5
     -->
 <head>
   <meta charset="UTF-8">
@@ -322,12 +323,37 @@ age>
       </content>
       <question>Wieviele bewässerte eckige Wasserbecken gibt es?</question>
       <answers>
-        <answer match="5" next="weiter"></answer>
-        <answer match="fünf" next="weiter"></answer>
-        <answer match="fuenf" next="weiter"></answer>
+        <answer match="5" next="teich"></answer>
+        <answer match="fünf" next="teich"></answer>
+        <answer match="fuenf" next="teich"></answer>
       </answers>
       <continue-on-wrong-answer>n</continue-on-wrong-answer>
       <success-message>✅ Richtig! Die Mama darf Päckchen "98" öffnen!</success-message>
+<!--
+      <hints>
+        <hint>Treppen hinten links hoch!</hint>
+        <hint>Um's Gebäude rum!</hint>
+      </hints>
+-->
+    </page>
+
+    <page pageId="teich" show-hint-button="y" hint-button-text="💡 Hilfe anzeigen">
+      <content>
+        ## Teich
+
+        Wir haben in Kornwestheim auch einen tollen Teich!
+        Finde ihn und das markierte Schild!
+        
+        ![Teich](teich.jpg)
+
+	Auf dem Schild sind Tiere abgebildet!
+      </content>
+      <question>Welches ist das kleinste Tier?</question>
+      <answers>
+        <answer match="ente" next="weiter"></answer>
+      </answers>
+      <continue-on-wrong-answer>n</continue-on-wrong-answer>
+      <success-message>✅ Richtig! Die Lilly darf Päckchen "5" öffnen!</success-message>
 <!--
       <hints>
         <hint>Treppen hinten links hoch!</hint>
