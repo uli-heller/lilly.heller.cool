@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="de">
 
+  <!--
+      Mama:  27
+      Lilly: 42
+      Mama:  93
+    -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -170,12 +175,36 @@ age>
 	nach, was auf dem markierten Schild steht.
 
 	![Brunnen](brunnen.jpg)
-	
+
+	Denk dran: Nur Kleinbuchstaben oder Ziffern!
+	Leerzeichen, Satzzeichen etc weglassen!
       </content>
       <question>Was steht auf dem Schild?</question>
       <answers>
+        <answer match="keintrinkwasser" next="alte-schmiede"></answer>
       </answers>
       <continue-on-wrong-answer>n</continue-on-wrong-answer>
+      <success-message>✅ Richtig! Die Lilly darf Päckchen "42" öffnen!</success-message>
+      <hints></hints>
+    </page>
+
+    <page pageId="alte-schmiede">
+      <content>
+        ## Alte Schmiede
+        Als nächstes müssen wir die alte Schmiede finden.
+	Sie befindet sich ganz in der Nähe.
+
+	![Alte Schmiede](alte-schmiede.jpg)
+
+	An der markierten Stelle ist ein schwarzes Schild mit einer
+	Jahreszahl.
+      </content>
+      <question>Welche Jahreszahl steht auf dem Schild?</question>
+      <answers>
+        <answer match="1988" next="wanderweg"></answer>
+      </answers>
+      <continue-on-wrong-answer>n</continue-on-wrong-answer>
+      <success-message>✅ Richtig! Die Mama darf Päckchen "42" öffnen!</success-message>
       <hints></hints>
     </page>
 
