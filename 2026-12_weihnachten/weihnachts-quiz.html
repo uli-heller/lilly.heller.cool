@@ -9,6 +9,7 @@
       Lilly: 66
       Mama:  1
       Lilly: 99
+      Mama:  98
     -->
 <head>
   <meta charset="UTF-8">
@@ -306,6 +307,33 @@ age>
         <hint>Treppen hinten links hoch!</hint>
         <hint>Um's Gebäude rum!</hint>
       </hints>
+    </page>
+
+    <page pageId="garten" show-hint-button="y" hint-button-text="💡 Hilfe anzeigen">
+      <content>
+        ## Stadtgarten
+
+        Der Stadtgarten von Kornwestheim ist nicht weit.
+        Dort sieht es so aus:
+        
+        ![Stadtgarten](stadtgarten.jpg)
+
+        Interessant sind die Wasserbecken und zwar die eckigen.
+      </content>
+      <question>Wieviele bewässerte eckige Wasserbecken gibt es?</question>
+      <answers>
+        <answer match="5" next="weiter"></answer>
+        <answer match="fünf" next="weiter"></answer>
+        <answer match="fuenf" next="weiter"></answer>
+      </answers>
+      <continue-on-wrong-answer>n</continue-on-wrong-answer>
+      <success-message>✅ Richtig! Die Mama darf Päckchen "98" öffnen!</success-message>
+<!--
+      <hints>
+        <hint>Treppen hinten links hoch!</hint>
+        <hint>Um's Gebäude rum!</hint>
+      </hints>
+-->
     </page>
 
     <page pageId="station-5" success-message="✅ Berlin – damit hast du das Quiz abgeschlossen!">
