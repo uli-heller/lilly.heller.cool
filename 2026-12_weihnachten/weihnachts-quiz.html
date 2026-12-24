@@ -12,62 +12,83 @@
 <body>
   <!-- Variante 2: Dasselbe Quiz wird als Dokument definiert. -->
   <quiz
-    id="beispielquiz"
+    id="Lilly-Quiz"
     user-id="anonymous"
     login-button-text="Starten"
-    post-url="https://quiz-results.heller.cool/api/results"
+    post-url=""
     post-each-answer="n"
     post-format="both"
     show-final-document="y"
     hidden
-  >
+    >
+
     <page pageId="start">
       <content>
-        ## Start (Button)
-        Ein Klick auf den Button führt zur angegebenen Seite. Ein Hilfe-Button zeigt stattdessen den nächsten Hinweis.
-        
-        - Rechtspfeil:  -> - `->`
-        - Doppelpfeil:  => - `=>`
-        
-        Codeblock:
+        ## Einfach nett
 
-        ```
-        ->
-        =>
-        ```
+	Liebe Lilly, schon wieder ist ein Jahr herum
+	und wir können uns freuen, dass wir Weihnachten
+	gemeinsam feiern können.
+
+	Wie üblich wird es für Dich anstrengend!
+	Wie unüblich sieht es diesmal ein wenig anders aus.
+
+	Ich hoffe, es funktioniert!
         
       </content>
-      <question>Soll das Quiz starten?</question>
+      <question>Soll das Rätsel beginnen?</question>
       <answers>
-        <button text="OK" next="station-1"></button>
-        <button text="Hilfe" show-hint="y"></button>
-        <button text="Direkt abschließen" next="end"></button>
+        <button text="Ja!" next="frage-1"></button>
+        <button text="Nein!" show-hint=y></button>
       </answers>
       <hints>
-        <hint>Zum Starten auf „OK“ klicken.</hint>
-        <hint>Der Button „Hilfe“ führt nicht zur nächsten Seite.</hint>
+        <hint>Ohne Fleiß kein Preis!</hint>
       </hints>
     </page>
 
-    <page pageId="station-1">
+    <page pageId="frage-1">
       <content>
-        ## Station 1 (Pflicht-Frage)
-        Hier geht es **nur weiter**, wenn die richtige Antwort eingegeben wird.
+        ## Ein leichter Start
+
+	Zum Aufwärmen erstmal eine hoffentlich leichte Frage.
+	Ich hoffe, Du kannst sie ohne Siri lösen!
+
       </content>
-      <question>Welches Wort wird im Text oben fett dargestellt?</question>
-      <success-message>✅ Genau! „fett“ ist der gesuchte Begriff.</success-message>
+      <question>In welcher Stadt befinden wir uns?</question>
       <answers>
-        <answer match="fett" next="station-2"></answer>
+        <answer match="kornwestheim" next="frage-2"></answer>
+        <answer match="Kornwestheim" next="hilfe-1"></answer>
       </answers>
       <continue-on-wrong-answer>n</continue-on-wrong-answer>
       <continue-on-correct-answer>y</continue-on-correct-answer>
       <hints>
-        <hint>Schau dir den Satz genau an.</hint>
-        <hint>Das gesuchte Wort besteht aus vier Buchstaben.</hint>
+        <hint>Der Name beginnt mit einer Schnaps-Art</hint>
+        <hint>In der Mitte ist eine Himmelsrichtung</hint>
+        <hint>Am Ende "nicht auswärts, sondern da...."</hint>
       </hints>
     </page>
 
-    <page pageId="station-2">
+    <page pageId="hilfe-1">
+      <content>
+        ## Fast richtig...
+
+	Du hast fast die richtige Antwort eingegeben!
+	Für dieses Quiz gilt generell:
+
+	- Immer nur Kleinbuchstaben eingeben - keine Großbuchstaben!
+	- Ziffern sind auch OK!
+	- Leerzeichen, Satzzeichen, Sonderzeichen weglassen!
+      </content>
+      <question>Nochmal: In welcher Stadt befinden wir uns?</question>
+      <success-message>✅ Genau! Wir sind in "kornwestheim"</success-mess      <answers>
+        <answer match="kornwestheim" next="frage-2"></answer>
+      </answers>
+age>
+      <continue-on-wrong-answer>n</continue-on-wrong-answer>
+      <continue-on-correct-answer>n</continue-on-correct-answer>
+    </page>
+
+    <page pageId="frage-2">
       <content>
         ## Station 2 (Freie Frage)
         Hier geht es **sofort weiter**, egal was eingegeben wird.
