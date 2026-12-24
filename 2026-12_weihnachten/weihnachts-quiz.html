@@ -128,44 +128,54 @@ age>
       <question>Wie heißt die Kirche, die uns am nächsten liegt?</question>
       <!--<answers type="multiline" rows="5"></answers>-->
       <answers>
-        <answer match="martinskirche" next="station-3"></answer>
+        <answer match="martinskirche" next="auf-gehts"></answer>
       </answers>
       <continue-on-wrong-answer>y</continue-on-wrong-answer>
+      <hints>
+        <hint>Gänse heißen manchmal auch so!</hint>
+        <hint>Google-Maps?</hint>
+      </hints>
     </page>
 
-    <page pageId="station-3">
+    <page pageId="auf-gehts">
       <content>
-        ## Station 3 (Auswahlbox)
-        Wähle eine der vorgegebenen Antworten aus.
+        ## Auf geht's
+	Öfter mal was neues - ohne Fleiß kein Preis!
+	Junge Füsse tragen schnell!
+        Beim heutigen Rätsel gibt es einen Außen-Anteil.
+	Der kommt jetzt.
+
+	**Wichtig**: Nimm was zum Schreiben mit, damit
+	Du Dir die "Erkenntnisse" merken kannst!
+
+	Außerdem wasserfeste Schuhe anziehen und eventuell
+	einen Schirm mitnehmen!
       </content>
-      <question>Was ist dein Lieblingsobst?</question>
-      <answers type="select">
-        <answer match="Apfel" next="station-4"></answer>
-        <answer match="Birne" next="station-4"></answer>
-        <answer match="Kirsche" next="station-4"></answer>
+      <question>Bist Du bereit?</question>
+      <answers>
+        <button text="Ja!" next="brunnen"></button>
+        <button text="Nein!" show-hint=y></button>
       </answers>
       <continue-on-wrong-answer>y</continue-on-wrong-answer>
-      <hints></hints>
+      <hints>
+	<hint>Schade!</hint>
+      </hints>
     </page>
 
-    <page pageId="station-4">
+    <page pageId="brunnen">
       <content>
-        ## Station 4 (Skala)
-        Bewege den Schieberegler auf den Wert, der am besten passt.
+        ## Am Brunnen bei dem Kirchle
+        Bei unserer wunderschönen Martinskirche
+	gibt es einen Brunnen. Finde ihn und schaue
+	nach, was auf dem markierten Schild steht.
+
+	![Brunnen](brunnen.jpg)
+	
       </content>
-      <question>Wie gut gefallen dir Tulpen?</question>
-      <answers
-        type="scale"
-        minimum="0"
-        maximum="100"
-        start-value="50"
-        step="1"
-        minimum-label="überhaupt nicht"
-        maximum-label="toll, es gibt nix besseres"
-      >
-        <answer match="50" next="station-5"></answer>
+      <question>Was steht auf dem Schild?</question>
+      <answers>
       </answers>
-      <continue-on-wrong-answer>y</continue-on-wrong-answer>
+      <continue-on-wrong-answer>n</continue-on-wrong-answer>
       <hints></hints>
     </page>
 
