@@ -511,6 +511,16 @@
       : parseBoolean(data.continueOnWrongAnswer);
   }
 
+  function updateHintButton(data) {
+    const hints = getHints(data);
+    const isButtons = data.type === "buttons" || data.type === "button";
+    const remaining = hints.length - currentHintCount;
+    el("hint-btn").textContent = data.hintButtonText
+      || (remaining > 1 ? "💡 Hilfestellungen anzeigen" : "💡 Hilfestellung anzeigen");
+    el("hint-btn").style.display = !isButtons && wantsHintButton(data) && remaining > 0
+      ? "inline-block" : "none";
+  }
+
   function isMultiline(data) {
     return data.type === "multiline"
       || ((!data.type || data.type === "text") && data.rows !== undefined);
@@ -680,8 +690,6 @@
     el("hint-box").style.display = "none";
     el("next-btn").style.display = "none";
     el("back-btn").style.display = quizConfig.showBackButton && pageHistory.length > 1 ? "inline-block" : "none";
-    el("hint-btn").textContent = data.hintButtonText
-      || (hints.length > 1 ? "💡 Hilfestellungen anzeigen" : "💡 Hilfestellung anzeigen");
     if (isButtons) {
       el("action-btn").style.display = "none";
     } else if (!parseBoolean(data.continueOnWrongAnswer)) {
@@ -691,7 +699,7 @@
       el("action-btn").textContent = (index === quizPages.length - 1) ? "Abschließen & Absenden ✔" : "Weiter ➔";
       el("action-btn").style.display = "inline-block";
     }
-    el("hint-btn").style.display = !isButtons && wantsHintButton(data) && hints.length ? "inline-block" : "none";
+    updateHintButton(data);
     (isButtons ? answerButtons.querySelector("button") : isSelection ? answerSelect : isScale ? answerScale : isMultilineAnswer ? answerTextarea : answerInput)?.focus();
 
     if (progress) {
@@ -985,17 +993,17 @@
       const hints = getHints(data);
       currentHintCount = Math.max(currentHintCount, Math.min(currentAttempts.length, hints.length));
       showHints(hints.slice(0, currentHintCount));
-      el("hint-btn").style.display =
-        data.showHintButton !== undefined && parseBoolean(data.showHintButton) && hints.length
-          ? "inline-block" : "none";
+      updateHintButton(data);
       saveProgress();
     }
   });
 
   el("hint-btn").addEventListener("click", () => {
-    const hints = getHints(quizPages[currentStep]);
-    currentHintCount = hints.length;
-    showHints(hints);
+    const data = quizPages[currentStep];
+    const hints = getHints(data);
+    currentHintCount = Math.min(hints.length, currentHintCount + 1);
+    showHints(hints.slice(0, currentHintCount));
+    updateHintButton(data);
     saveProgress();
   });
 

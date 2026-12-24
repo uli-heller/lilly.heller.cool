@@ -143,8 +143,13 @@ In der JavaScript-Variante:
 ```
 
 `hint-button-text` / `hintButtonText` ist optional; ohne Angabe bleibt der
-bisherige Text („💡 Hilfestellung anzeigen“, bei mehreren Hinweisen Plural).
-Umgekehrt blendet `show-hint-button="n"` / `showHintButton: false` den Button
-auch dann aus, wenn `continue-on-wrong-answer="y"` gesetzt ist. Ein Klick auf
-den Button zeigt alle Hinweise der Seite an und speichert diesen Zustand im
-Fortschritt.
+bisherige Text („💡 Hilfestellung anzeigen“, bei mehreren noch ausstehenden
+Hinweisen Plural). Umgekehrt blendet `show-hint-button="n"` /
+`showHintButton: false` den Button auch dann aus, wenn
+`continue-on-wrong-answer="y"` gesetzt ist.
+
+Jeder Klick auf den Button blendet **nur den nächsten** Hinweis ein (erst
+„Tipp 1", dann „Tipp 1" + „Tipp 2" usw.); sind alle Hinweise sichtbar,
+verschwindet der Button. Auch bei falschen Antworten werden Hinweise
+schrittweise aufgedeckt, und bereits angezeigte Hinweise bleiben erhalten.
+Der aktuelle Stand wird im Fortschritt gespeichert.
