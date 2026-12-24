@@ -110,6 +110,8 @@
       postEachAnswer: parseBoolean(quizElement.getAttribute("post-each-answer")),
       postFormat: quizElement.getAttribute("post-format") || "json",
       showFinalDocument: parseBoolean(quizElement.getAttribute("show-final-document")),
+      showBackButton: quizElement.hasAttribute("show-back-button")
+        ? parseBoolean(quizElement.getAttribute("show-back-button")) : true,
       pages
     };
   }
@@ -125,6 +127,7 @@
     postEachAnswer: typeof postEachAnswer !== "undefined" && parseBoolean(postEachAnswer),
     postFormat: typeof postFormat !== "undefined" ? postFormat : "json",
     showFinalDocument: typeof showFinalDocument !== "undefined" && parseBoolean(showFinalDocument),
+    showBackButton: typeof showBackButton !== "undefined" ? parseBoolean(showBackButton) : true,
     pages
   };
   const quizPages = quizConfig.pages;
@@ -181,6 +184,7 @@
               <div class="button-group">
                 <button type="submit" id="action-btn">Antwort prüfen</button>
                 <button type="button" id="hint-btn" class="secondary" style="display: none;">💡 Hilfestellung anzeigen</button>
+                <button type="button" id="back-btn" class="secondary" style="display: none;">← Zurück</button>
                 <button type="button" id="reset-btn" class="secondary">Neu starten</button>
               </div>
             </form>
@@ -427,6 +431,7 @@
   let currentHintCount = 0;
   let currentPageCompleted = false;
   let currentSuccessMessage = "";
+  let pageHistory = [];
   let sendQueue = Promise.resolve();
   const el = id => document.getElementById(id);
   const progressStorageKey = `quiz-progress-v1:${quizConfig.quizId}`;
@@ -514,6 +519,18 @@
       if (!progress || progress.version !== 1 || progress.quizId !== quizConfig.quizId) return null;
       if (typeof progress.userId !== "string" || !progress.userId.trim()) return null;
       if (!Number.isInteger(progress.currentStep) || progress.currentStep < 0 || progress.currentStep >= quizPages.length) return null;
+      const resultsCount = Array.isArray(progress.results) ? progress.results.length : 0;
+      const validHistory = Array.isArray(progress.history)
+        ? progress.history.filter(entry =>
+            entry
+            && Number.isInteger(entry.step) && entry.step >= 0 && entry.step < quizPages.length
+            && Number.isInteger(entry.resultsCount) && entry.resultsCount >= 0 && entry.resultsCount <= resultsCount
+          )
+        : [];
+      progress.history = validHistory.length
+        && validHistory[validHistory.length - 1].step === progress.currentStep
+        ? validHistory
+        : [{ step: progress.currentStep, resultsCount }];
       return progress;
     } catch {
       return null;
@@ -534,6 +551,7 @@
       hintCount: currentHintCount,
       pageCompleted: currentPageCompleted,
       successMessage: currentSuccessMessage,
+      history: pageHistory,
       draft: answerField?.value || ""
     };
     try {
@@ -651,6 +669,7 @@
     el("feedback-box").style.display = "none";
     el("hint-box").style.display = "none";
     el("next-btn").style.display = "none";
+    el("back-btn").style.display = quizConfig.showBackButton && pageHistory.length > 1 ? "inline-block" : "none";
     el("hint-btn").textContent = hints.length > 1 ? "💡 Hilfestellungen anzeigen" : "💡 Hilfestellung anzeigen";
     if (isButtons) {
       el("action-btn").style.display = "none";
@@ -838,8 +857,21 @@
     } else {
       currentStep++;
     }
-    if (currentStep < quizPages.length) loadStep(currentStep);
-    else finishQuiz();
+    if (currentStep < quizPages.length) {
+      pageHistory.push({ step: currentStep, resultsCount: allResults.length });
+      loadStep(currentStep);
+    } else {
+      finishQuiz();
+    }
+  }
+
+  function goBack() {
+    if (pageHistory.length <= 1) return;
+    pageHistory.pop();
+    const previous = pageHistory[pageHistory.length - 1];
+    allResults.length = Math.min(previous.resultsCount, allResults.length);
+    currentStep = previous.step;
+    loadStep(currentStep);
   }
 
   function startQuiz(userId) {
@@ -849,6 +881,7 @@
     const progress = storedProgress?.userId === currentUser ? storedProgress : null;
     currentStep = progress ? progress.currentStep : 0;
     allResults = progress && Array.isArray(progress.results) ? progress.results : [];
+    pageHistory = progress?.history || [{ step: currentStep, resultsCount: allResults.length }];
     el("auth-check").style.display = "none";
     el("login-screen").style.display = "none";
     el("end-screen").style.display = "none";
@@ -962,6 +995,7 @@
   });
 
   el("next-btn").addEventListener("click", () => goNext(pendingNextPageId));
+  el("back-btn").addEventListener("click", goBack);
 
   async function finishQuiz() {
     el("progress-bar").style.width = "100%";
@@ -1007,6 +1041,8 @@
     pendingNextPageId = "";
     currentHintCount = 0;
     currentPageCompleted = false;
+    currentSuccessMessage = "";
+    pageHistory = [{ step: 0, resultsCount: 0 }];
     sendQueue = Promise.resolve();
     el("final-document").hidden = true;
     el("end-screen").style.display = "none";

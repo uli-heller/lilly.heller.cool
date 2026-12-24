@@ -94,3 +94,19 @@ answers: [
 Für Regex-Regeln (`regex="y"` bzw. `/.../`) steuern die Regex-Flags die
 Groß-/Kleinschreibung: ohne `i` case-sensitiv, mit `i` case-insensitiv.
 Beispiel: `<answer match="^Kornwestheim$" regex="y" next="hilfe-1">`.
+
+## „Zurück"-Button
+
+Ab der zweiten besuchten Seite erscheint bei jeder Frage ein Button
+`← Zurück`, der zur zuletzt besuchten Seite zurückkehrt. Der Verlauf folgt den
+tatsächlichen `next`-Sprüngen (nicht einfach `Seite - 1`), wird im
+Fortschritt gespeichert und beim Zurückgehen werden die Ergebnisse der
+verlassenen Seite verworfen, damit beim erneuten Beantworten keine Doppelungen
+entstehen.
+
+Der Button lässt sich bei Bedarf abschalten:
+
+- Dokument-Variante: `<quiz show-back-button="n" ...>`
+- JavaScript-Variante: `const showBackButton = "n";`
+
+Standard ist `"y"` (eingeschaltet).
