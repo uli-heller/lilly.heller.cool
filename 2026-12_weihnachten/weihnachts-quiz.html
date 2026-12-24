@@ -273,7 +273,31 @@ age>
       </content>
       <question>Wie heißt das Wort in Blau?</question>
       <answers>
-        <answer match="privatparkplatz" next="garten"></answer>
+        <answer match="privatparkplatz" next="altenheim"></answer>
+      </answers>
+      <continue-on-wrong-answer>n</continue-on-wrong-answer>
+      <success-message>✅ Richtig! Die Mama darf Päckchen "1" öffnen!</success-message>
+      <hints>
+        <hint>Foto wurde in der Bachstrasse geknipst!</hint>
+        <hint>Eventuell den Steuerberater bei Google nachschauen?</hint>
+      </hints>
+    </page>
+
+    <page pageId="altenheim" show-hint-button="y" hint-button-text="💡 Hilfe anzeigen">
+      <content>
+        ## Am Bach
+
+	Nicht weit entfernt kann man dieses Schild finden:
+	
+	![Bach groß](bach-gross.jpg)
+	
+	![Bach](bach.jpg)
+
+	Dort gibt es einen blauen Begriff.
+      </content>
+      <question>Wie heißt das Wort in Blau?</question>
+      <answers>
+        <answer match="privatparkplatz" next="altenheim"></answer>
       </answers>
       <continue-on-wrong-answer>n</continue-on-wrong-answer>
       <success-message>✅ Richtig! Die Mama darf Päckchen "1" öffnen!</success-message>
