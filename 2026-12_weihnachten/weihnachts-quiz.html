@@ -6,6 +6,8 @@
       Lilly: 42
       Mama:  93
       Lilly: 65
+      Lilly: 66
+      Mama:  1
     -->
 <head>
   <meta charset="UTF-8">
@@ -233,6 +235,51 @@ age>
         <hint>Bergab bis zum Ende der Adlerstrasse!</hint>
         <hint>Bei der Kreuzung kann man es finden!</hint>
         <hint>Wanderzeichen hängt etwas hoch!</hint>
+      </hints>
+    </page>
+
+    <page pageId="gras" show-hint-button="y" hint-button-text="💡 Hilfe anzeigen">
+      <content>
+        ## Ulis Lieblingslokal
+
+	Ganz in der Nähe liegt Ulis Lieblingslokal.
+	An der markierten Stelle hängt ein großes Schild.
+
+	![Grashöfle](grashoefle.jpg)
+      </content>
+      <question>Was steht in ganz großen Buchstaben auf dem Schild?</question>
+      <answers>
+        <answer match="grashöfle" next="bach"></answer>
+        <answer match="grashoefle" next="bach"></answer>
+      </answers>
+      <continue-on-wrong-answer>n</continue-on-wrong-answer>
+      <success-message>✅ Richtig! Die Lilly darf Päckchen "66" öffnen!</success-message>
+      <hints>
+        <hint>Foto wurde in der Bachstrasse geknipst!</hint>
+      </hints>
+    </page>
+
+    <page pageId="bach" show-hint-button="y" hint-button-text="💡 Hilfe anzeigen">
+      <content>
+        ## Am Bach
+
+	Nicht weit entfernt kann man dieses Schild finden:
+	
+	![Bach groß](bach-gross.jpg)
+	
+	![Bach](bach.jpg)
+
+	Dort gibt es einen blauen Begriff.
+      </content>
+      <question>Wie heißt das Wort in Blau?</question>
+      <answers>
+        <answer match="privatparkplatz" next="garten"></answer>
+      </answers>
+      <continue-on-wrong-answer>n</continue-on-wrong-answer>
+      <success-message>✅ Richtig! Die Mama darf Päckchen "1" öffnen!</success-message>
+      <hints>
+        <hint>Foto wurde in der Bachstrasse geknipst!</hint>
+        <hint>Eventuell den Steuerberater bei Google nachschauen?</hint>
       </hints>
     </page>
 
