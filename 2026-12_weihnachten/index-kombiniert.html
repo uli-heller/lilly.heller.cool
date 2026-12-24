@@ -43,6 +43,7 @@
         pageId: "station-1",
         content: `## Station 1 (Pflicht-Frage)\nHier geht es **nur weiter**, wenn die richtige Antwort eingegeben wird.`,
         question: "Welches Wort wird im Text oben fett dargestellt?",
+        successMessage: "✅ Genau! „fett“ ist der gesuchte Begriff.",
         answers: [
           { match: "fett", next: "station-2" }
         ],
@@ -101,6 +102,7 @@
       },
       {
         pageId: "station-5",
+        successMessage: "✅ Berlin – damit hast du das Quiz abgeschlossen!",
         content: `## Station 5 (Abschluss)\nNoch eine Pflicht-Frage zum Schluss.`,
         question: "Wie heißt die Hauptstadt von Deutschland?",
         answers: [

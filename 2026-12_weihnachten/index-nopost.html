@@ -232,6 +232,7 @@ Bilder bindest du so ein: \`![Alt-Text](bilder/grafik1.png)\`
         `,
         question: "Welches Wort wird im Text oben fett dargestellt?",
         answer: "fett",
+        successMessage: "✅ Genau! „fett“ ist der gesuchte Begriff.",
         hint: "Schau dir den zweiten Satz genau an."
       },
       {
@@ -302,7 +303,7 @@ Noch eine letzte Frage zum Abschluss.
       const tip = quizData[currentStep].hint;
 
       if (userVal === rightVal) {
-        el("feedback-box").textContent = "✅ Richtig! Gut gemacht.";
+        el("feedback-box").textContent = quizData[currentStep].successMessage || "✅ Richtig! Gut gemacht.";
         el("feedback-box").className = "feedback success";
         el("feedback-box").style.display = "block";
         el("hint-box").style.display = "none";

@@ -25,6 +25,8 @@
     return element?.hasAttribute(name) ? Number(element.getAttribute(name)) : undefined;
   }
 
+  const DEFAULT_SUCCESS_MESSAGE = "✅ Richtig! Gut gemacht.";
+
   function readDocumentQuiz(quizElement) {
     const pages = Array.from(quizElement.children)
       .filter(child => child.localName === "page")
@@ -43,13 +45,15 @@
             if (isRegex && match) match = `/${match}/`; // wrap für testAnswerRule
             return {
               match,
-              next: answerElement.getAttribute("next") || ""
+              next: answerElement.getAttribute("next") || "",
+              successMessage: answerElement.getAttribute("success-message") || ""
             };
           }) : [];
         const data = {
           pageId: page.getAttribute("pageId") || page.getAttribute("page-id") || page.getAttribute("id") || "",
           content: normalizedContent(directChild(page, "content")),
           question: childText(page, "question"),
+          successMessage: childText(page, "success-message") || page.getAttribute("success-message") || "",
           answer: (() => {
             if (answersElement || type !== "text") return answerSource?.getAttribute("answer") || "";
             const ansEl = directChild(page, "answer");
@@ -58,6 +62,7 @@
             if (isRegex && match) match = `/${match}/`;
             return match;
           })(),
+          answerSuccessMessage: directChild(page, "answer")?.getAttribute("success-message") || "",
           answers,
           buttons: buttonElements.map(buttonElement => ({
             text: buttonElement.getAttribute("text") || buttonElement.textContent.trim(),
@@ -99,6 +104,7 @@
       authUrl: quizElement.hasAttribute("auth-url") ? quizElement.getAttribute("auth-url") : "/api/user",
       userId: quizElement.getAttribute("user-id") || "",
       loginButtonText: quizElement.getAttribute("login-button-text") || "Quiz starten ➔",
+      successMessage: quizElement.getAttribute("success-message") || "",
       postEachAnswer: parseBoolean(quizElement.getAttribute("post-each-answer")),
       postFormat: quizElement.getAttribute("post-format") || "json",
       showFinalDocument: parseBoolean(quizElement.getAttribute("show-final-document")),
@@ -113,6 +119,7 @@
     authUrl: typeof authUrl !== "undefined" ? authUrl : "/api/user",
     userId: typeof userId !== "undefined" ? userId : "",
     loginButtonText: typeof loginButtonText !== "undefined" ? loginButtonText : "Quiz starten ➔",
+    successMessage: typeof successMessage !== "undefined" ? successMessage : "",
     postEachAnswer: typeof postEachAnswer !== "undefined" && parseBoolean(postEachAnswer),
     postFormat: typeof postFormat !== "undefined" ? postFormat : "json",
     showFinalDocument: typeof showFinalDocument !== "undefined" && parseBoolean(showFinalDocument),
@@ -402,6 +409,7 @@
   let pendingNextPageId = "";
   let currentHintCount = 0;
   let currentPageCompleted = false;
+  let currentSuccessMessage = "";
   let sendQueue = Promise.resolve();
   const el = id => document.getElementById(id);
   const progressStorageKey = `quiz-progress-v1:${quizConfig.quizId}`;
@@ -410,7 +418,7 @@
   function getAnswerRules(data) {
     if (Array.isArray(data.answers) && data.answers.length) return data.answers;
     return data.answer !== undefined && String(data.answer).trim()
-      ? [{ match: String(data.answer), next: "" }]
+      ? [{ match: String(data.answer), next: "", successMessage: data.answerSuccessMessage || "" }]
       : [];
   }
 
@@ -458,6 +466,11 @@
     return data.hint ? [data.hint] : [];
   }
 
+  function getSuccessMessage(data, matchedAnswer = null) {
+    return String(matchedAnswer?.successMessage || data?.successMessage || quizConfig.successMessage || "").trim()
+      || DEFAULT_SUCCESS_MESSAGE;
+  }
+
   function isMultiline(data) {
     return data.type === "multiline"
       || ((!data.type || data.type === "text") && data.rows !== undefined);
@@ -495,6 +508,7 @@
       pendingNextPageId,
       hintCount: currentHintCount,
       pageCompleted: currentPageCompleted,
+      successMessage: currentSuccessMessage,
       draft: answerField?.value || ""
     };
     try {
@@ -537,6 +551,7 @@
     pendingNextPageId = typeof progress?.pendingNextPageId === "string" ? progress.pendingNextPageId : "";
     currentHintCount = Math.min(hints.length, Math.max(0, Number(progress?.hintCount) || 0));
     currentPageCompleted = Boolean(progress?.pageCompleted);
+    currentSuccessMessage = typeof progress?.successMessage === "string" ? progress.successMessage : "";
     el("step-counter").textContent = `Seite ${index + 1} von ${quizPages.length}`;
     el("step-percent").textContent = `${pct}%`;
     el("progress-bar").style.width = `${pct}%`;
@@ -636,7 +651,7 @@
 
       if (currentPageCompleted && answerField) {
         answerField.disabled = true;
-        el("feedback-box").textContent = "✅ Richtig! Gut gemacht.";
+        el("feedback-box").textContent = currentSuccessMessage || getSuccessMessage(data);
         el("feedback-box").className = "feedback success";
         el("feedback-box").style.display = "block";
         el("hint-box").style.display = "none";
@@ -885,7 +900,8 @@
       currentHintCount = 0;
       saveIntermediateResults();
       saveProgress();
-      el("feedback-box").textContent = "✅ Richtig! Gut gemacht.";
+      currentSuccessMessage = getSuccessMessage(data, matchedAnswer);
+      el("feedback-box").textContent = currentSuccessMessage;
       el("feedback-box").className = "feedback success";
       el("feedback-box").style.display = "block";
       el("hint-box").style.display = "none";
