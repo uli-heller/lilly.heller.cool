@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz-Beispiel: Dokument</title>
+  <link rel="stylesheet" href="quiz-basis.css">
+  <link rel="stylesheet" href="quiz-styling-weihnacht.css">
+</head>
+
+<body>
+  <!-- Variante 2: Das Quiz wird als Dokument definiert. -->
+  <quiz>
+    <id>beispielquiz</id>
+    <user-id>anonymous</user-id>
+    <login-button-text>Starten</login-button-text>
+    <post-url>https://quiz-results.heller.cool/api/results</post-url>
+    <post-each-answer>false</post-each-answer>
+    <post-format>both</post-format>
+    <show-final-document>true</show-final-document>
+    <show-back-button>true</show-back-button>
+
+    <page>
+      <id>start</id>
+      <content>
+        ## Start (Button)
+        Ein Klick auf den Button führt zur angegebenen Seite. Ein Hilfe-Button zeigt stattdessen den nächsten Hinweis.
+        
+        - Rechtspfeil:  -> - `->`
+        - Doppelpfeil:  => - `=>`
+        
+        Codeblock:
+
+        ```
+        ->
+        =>
+        ```
+        
+      </content>
+      <question>Soll das Quiz starten?</question>
+      <buttons>
+        <button>
+          <label>OK</label>
+          <next>station-1</next>
+        </button>
+        <button>
+          <label>Hilfe</label>
+          <show-hint>true</show-hint>
+        </button>
+        <button>
+          <label>Direkt abschließen</label>
+          <next>end</next>
+        </button>
+      </buttons>
+      <hints>
+        <hint>Zum Starten auf „OK“ klicken.</hint>
+        <hint>Der Button „Hilfe“ führt nicht zur nächsten Seite.</hint>
+      </hints>
+    </page>
+
+    <page>
+      <id>station-1</id>
+      <content>
+        ## Station 1 (Pflicht-Frage)
+        Hier geht es **nur weiter**, wenn die richtige Antwort eingegeben wird.
+      </content>
+      <question>Welches Wort wird im Text oben fett dargestellt?</question>
+      <success-message>✅ Genau! „fett“ ist der gesuchte Begriff.</success-message>
+      <input>
+        <type>text</type>
+      </input>
+      <rules>
+        <rule>
+          <match>fett</match>
+          <next>station-2</next>
+        </rule>
+      </rules>
+      <continue-on-wrong-answer>false</continue-on-wrong-answer>
+      <continue-on-correct-answer>true</continue-on-correct-answer>
+      <hints>
+        <hint>Schau dir den Satz genau an.</hint>
+        <hint>Das gesuchte Wort besteht aus vier Buchstaben.</hint>
+      </hints>
+    </page>
+
+    <page>
+      <id>station-2</id>
+      <content>
+        ## Station 2 (Freie Frage)
+        Hier geht es **sofort weiter**, egal was eingegeben wird.
+      </content>
+      <question>Was ergibt 5 + 3 × 2?</question>
+      <input>
+        <type>text</type>
+      </input>
+      <rules>
+        <rule>
+          <match>11</match>
+          <next>freitext</next>
+        </rule>
+      </rules>
+      <continue-on-wrong-answer>true</continue-on-wrong-answer>
+      <hints>
+        <hint>Punkt- vor Strichrechnung beachten.</hint>
+      </hints>
+    </page>
+
+    <page>
+      <id>freitext</id>
+      <content>
+        ## Freitext (mehrzeilig)
+        Die sichtbare Höhe des Eingabefelds wird über <code>rows</code> festgelegt.
+      </content>
+      <question>Was nimmst du aus diesem Quiz mit?</question>
+      <input>
+        <type>multiline</type>
+        <rows>5</rows>
+      </input>
+      <continue-on-wrong-answer>true</continue-on-wrong-answer>
+    </page>
+
+    <page>
+      <id>station-3</id>
+      <content>
+        ## Station 3 (Auswahlbox)
+        Wähle eine der vorgegebenen Antworten aus.
+      </content>
+      <question>Was ist dein Lieblingsobst?</question>
+      <input>
+        <type>select</type>
+        <options>
+          <option>
+            <label>Apfel</label>
+            <next>station-4</next>
+          </option>
+          <option>
+            <label>Birne</label>
+            <next>station-4</next>
+          </option>
+          <option>
+            <label>Kirsche</label>
+            <next>station-4</next>
+          </option>
+        </options>
+      </input>
+      <continue-on-wrong-answer>true</continue-on-wrong-answer>
+    </page>
+
+    <page>
+      <id>station-4</id>
+      <content>
+        ## Station 4 (Skala)
+        Bewege den Schieberegler auf den Wert, der am besten passt.
+      </content>
+      <question>Wie gut gefallen dir Tulpen?</question>
+      <input>
+        <type>scale</type>
+        <minimum>0</minimum>
+        <maximum>100</maximum>
+        <start-value>50</start-value>
+        <step>1</step>
+        <minimum-label>überhaupt nicht</minimum-label>
+        <maximum-label>toll, es gibt nix besseres</maximum-label>
+      </input>
+      <rules>
+        <rule>
+          <match>50</match>
+          <next>station-5</next>
+        </rule>
+      </rules>
+      <continue-on-wrong-answer>true</continue-on-wrong-answer>
+    </page>
+
+    <page>
+      <id>station-5</id>
+      <content>
+        ## Station 5 (Abschluss)
+        Noch eine Pflicht-Frage zum Schluss.
+      </content>
+      <question>Wie heißt die Hauptstadt von Deutschland?</question>
+      <success-message>✅ Berlin – damit hast du das Quiz abgeschlossen!</success-message>
+      <input>
+        <type>text</type>
+      </input>
+      <rules>
+        <rule>
+          <match>Berlin</match>
+        </rule>
+      </rules>
+      <continue-on-wrong-answer>false</continue-on-wrong-answer>
+    </page>
+  </quiz>
+
+  <!-- Darstellung und Logik sind für beide Definitionen identisch. -->
+  <script src="quiz-styling-weihnacht.js"></script>
+  <script src="quiz-basis.js"></script>
+</body>
+
+</html>

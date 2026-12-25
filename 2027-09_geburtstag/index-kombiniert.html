@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz-Beispiel: JavaScript-Variablen</title>
+  <link rel="stylesheet" href="quiz-basis.css">
+  <link rel="stylesheet" href="quiz-styling-weihnacht.css">
+</head>
+
+<body>
+  <!-- Variante 1: Das Quiz wird mit JavaScript-Variablen definiert. -->
+  <script>
+    const quiz = {
+      id: "beispielquiz",
+      userId: "anonymous",
+      loginButtonText: "Starten",
+      postUrl: "https://quiz-results.heller.cool/api/results",
+      postEachAnswer: false,
+      postFormat: "both",       // "json", "md" oder "both"
+      showFinalDocument: true,
+      showBackButton: true
+    };
+
+    const pages = [
+      {
+        id: "start",
+        content: `## Start (Button)\nEin Klick auf den Button führt zur angegebenen Seite. Ein Hilfe-Button zeigt stattdessen den nächsten Hinweis.`,
+        question: "Soll das Quiz starten?",
+        buttons: [
+          { label: "OK", next: "station-1" },
+          { label: "Hilfe", showHint: true },
+          { label: "Direkt abschließen", next: "end" }
+        ],
+        hints: ["Zum Starten auf „OK“ klicken.", "Der Button „Hilfe“ führt nicht zur nächsten Seite."]
+      },
+      {
+        id: "station-1",
+        content: `## Station 1 (Pflicht-Frage)\nHier geht es **nur weiter**, wenn die richtige Antwort eingegeben wird.`,
+        question: "Welches Wort wird im Text oben fett dargestellt?",
+        successMessage: "✅ Genau! „fett“ ist der gesuchte Begriff.",
+        input: { type: "text" },
+        rules: [
+          { match: "fett", next: "station-2" }
+        ],
+        continueOnWrongAnswer: false,
+        continueOnCorrectAnswer: true,
+        hints: ["Schau dir den Satz genau an.", "Das gesuchte Wort besteht aus vier Buchstaben."]
+      },
+      {
+        id: "station-2",
+        content: `## Station 2 (Freie Frage)\nHier geht es **sofort weiter**, egal was eingegeben wird.`,
+        question: "Was ergibt 5 + 3 × 2?",
+        input: { type: "text" },
+        rules: [
+          { match: "11", next: "freitext" }
+        ],
+        continueOnWrongAnswer: true,
+        hints: ["Punkt- vor Strichrechnung beachten."]
+      },
+      {
+        id: "freitext",
+        content: `## Freitext (mehrzeilig)\nDie sichtbare Höhe des Eingabefelds wird über \`rows\` festgelegt.`,
+        question: "Was nimmst du aus diesem Quiz mit?",
+        input: { type: "multiline", rows: 5 },
+        continueOnWrongAnswer: true
+      },
+      {
+        id: "station-3",
+        content: `## Station 3 (Auswahlbox)\nWähle eine der vorgegebenen Antworten aus.`,
+        question: "Was ist dein Lieblingsobst?",
+        input: {
+          type: "select",
+          options: [
+            { label: "Apfel", next: "station-4" },
+            { label: "Birne", next: "station-4" },
+            { label: "Kirsche", next: "station-4" }
+          ]
+        },
+        continueOnWrongAnswer: true
+      },
+      {
+        id: "station-4",
+        content: `## Station 4 (Skala)\nBewege den Schieberegler auf den Wert, der am besten passt.`,
+        question: "Wie gut gefallen dir Tulpen?",
+        input: {
+          type: "scale",
+          minimum: 0,
+          maximum: 100,
+          startValue: 50,
+          step: 1,
+          minimumLabel: "überhaupt nicht",
+          maximumLabel: "toll, es gibt nix besseres"
+        },
+        rules: [
+          { match: "50", next: "station-5" }
+        ],
+        continueOnWrongAnswer: true
+      },
+      {
+        id: "station-5",
+        content: `## Station 5 (Abschluss)\nNoch eine Pflicht-Frage zum Schluss.`,
+        question: "Wie heißt die Hauptstadt von Deutschland?",
+        successMessage: "✅ Berlin – damit hast du das Quiz abgeschlossen!",
+        input: { type: "text" },
+        rules: [
+          { match: "Berlin" }
+        ],
+        continueOnWrongAnswer: false
+      }
+    ];
+  </script>
+
+  <!-- Darstellung und Logik sind für beide Definitionen identisch. -->
+  <script src="quiz-styling-weihnacht.js"></script>
+  <script src="quiz-basis.js"></script>
+</body>
+
+</html>
