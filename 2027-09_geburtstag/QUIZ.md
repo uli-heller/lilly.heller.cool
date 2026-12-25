@@ -29,6 +29,7 @@ Es gibt keinen Legacy-Modus mehr: die unten gezeigte Struktur ist die kanonische
   <user-id>anonymous</user-id>
   <login-button-text>Starten</login-button-text>
   <post-url>https://example.org/api/results</post-url>
+  <post-enabled>true</post-enabled>          <!-- false: alle POSTs abschalten -->
   <post-each-answer>false</post-each-answer>
   <post-format>both</post-format>            <!-- json | md | both -->
   <show-final-document>true</show-final-document>
@@ -45,6 +46,7 @@ const quiz = {
   userId: "anonymous",
   loginButtonText: "Starten",
   postUrl: "https://example.org/api/results",
+  postEnabled: true, // false: alle POSTs abschalten
   postEachAnswer: false,
   postFormat: "both",
   showFinalDocument: true,
@@ -55,6 +57,10 @@ const quiz = {
 
 `show-back-button` ist standardmäßig `true` (Button „← Zurück" ab der zweiten
 besuchten Seite).
+
+`post-enabled` / `postEnabled` ist standardmäßig `true`. Bei `false` werden
+weder Zwischen-POSTs (`post-each-answer`) noch Abschluss-POSTs gesendet; die
+Abschlussseite zeigt dann „✅ Das Quiz ist abgeschlossen." ohne Sende-Status.
 
 ## Seite (gemeinsame Felder)
 
@@ -110,8 +116,8 @@ besuchten Seite).
 
 ### Auswahl (Select)
 
-Optionen sind Anzeige; `next` sitzt an der Option (keine Duplikate). Für
-Sonderfälle können zusätzlich `<rules>` verwendet werden.
+Optionen sind Anzeige; `next` beziehungsweise `finish` sitzt an der Option
+(keine Duplikate). Für Sonderfälle können zusätzlich `<rules>` verwendet werden.
 
 ```xml
 <input>
@@ -165,10 +171,14 @@ Buttons sind ein eigener Block (keine Eingabe, keine Regeln):
   </button>
   <button>
     <label>Direkt abschließen</label>
-    <next>end</next>
+    <finish>true</finish>
   </button>
 </buttons>
 ```
+
+`finish: true` (`<finish>true</finish>`) beendet das Quiz und zeigt die
+Abschlussseite. Es kann an Buttons, Regeln und Select-Optionen stehen und hat
+Vorrang vor `next`. Es gibt keine reservierte Seiten-`id` für das Ende.
 
 ## Regeln (`<rule>` / `rules[]`)
 
@@ -176,7 +186,8 @@ Eine Regel vergleicht die Eingabe mit `match`. Die **erste** passende Regel
 gewinnt.
 
 - `match` (Text): Vergleichswert.
-- `next` (optional): Ziel-Seiten-`id` oder `end`.
+- `next` (optional): Ziel-Seiten-`id`; ohne Angabe geht es zur nächsten Seite der Reihe nach.
+- `finish` (optional, `false`): `true` beendet das Quiz (Vorrang vor `next`).
 - `case-sensitive` (optional, `false`): Groß-/Kleinschreibung beachten.
 - `regex` (optional, `false`): `match` als regulären Ausdruck (JavaScript
   `RegExp`) auswerten.
@@ -231,4 +242,5 @@ wenn die Seite nach der richtigen Antwort stehen bleibt (also nicht bei
 - „Zurück" führt zur tatsächlich zuvor besuchten Seite (auch bei `next`-Sprüngen),
   verwirft die Ergebnisse der verlassenen Seite und wird im Fortschritt
   gespeichert.
-- `next: "end"` beendet das Quiz.
+- `finish: true` an Button, Regel oder Select-Option beendet das Quiz und zeigt
+  die Abschlussseite; `next` enthält ausschließlich echte Seiten-`id`s.

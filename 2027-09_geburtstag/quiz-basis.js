@@ -47,6 +47,7 @@
     return {
       match: childText(rule, "match"),
       next: childText(rule, "next"),
+      finish: childBool(rule, "finish"),
       successMessage: childText(rule, "success-message"),
       caseSensitive: childBool(rule, "case-sensitive"),
       regex: childBool(rule, "regex")
@@ -68,7 +69,8 @@
           .filter(child => child.localName === "option")
           .map(option => ({
             label: childText(option, "label"),
-            next: childText(option, "next")
+            next: childText(option, "next"),
+            finish: childBool(option, "finish")
           }))
         : [];
     }
@@ -117,6 +119,7 @@
               .map(button => ({
                 label: childText(button, "label"),
                 next: childText(button, "next"),
+                finish: childBool(button, "finish"),
                 showHint: childBool(button, "show-hint")
               }))
             : [],
@@ -136,6 +139,7 @@
       userId: childText(quizElement, "user-id"),
       loginButtonText: childText(quizElement, "login-button-text") || "Quiz starten ➔",
       successMessage: childText(quizElement, "success-message"),
+      postEnabled: childBool(quizElement, "post-enabled", true),
       postEachAnswer: childBool(quizElement, "post-each-answer"),
       postFormat: childText(quizElement, "post-format") || "json",
       showFinalDocument: childBool(quizElement, "show-final-document"),
@@ -153,6 +157,7 @@
       userId: String(quiz.userId ?? ""),
       loginButtonText: String(quiz.loginButtonText ?? "Quiz starten ➔"),
       successMessage: String(quiz.successMessage ?? ""),
+      postEnabled: parseBoolean(quiz.postEnabled, true),
       postEachAnswer: parseBoolean(quiz.postEachAnswer, false),
       postFormat: String(quiz.postFormat ?? "json").trim().toLowerCase(),
       showFinalDocument: parseBoolean(quiz.showFinalDocument, false),
@@ -174,7 +179,8 @@
       input.options = Array.isArray(input.options)
         ? input.options.map(option => ({
           label: String(option.label ?? ""),
-          next: String(option.next ?? "")
+          next: String(option.next ?? ""),
+          finish: parseBoolean(option.finish, false)
         }))
         : [];
     }
@@ -193,6 +199,7 @@
         ? page.rules.map(rule => ({
           match: String(rule.match ?? ""),
           next: String(rule.next ?? ""),
+          finish: parseBoolean(rule.finish, false),
           successMessage: String(rule.successMessage ?? ""),
           caseSensitive: parseBoolean(rule.caseSensitive, false),
           regex: parseBoolean(rule.regex, false)
@@ -202,6 +209,7 @@
         ? page.buttons.map(button => ({
           label: String(button.label ?? ""),
           next: String(button.next ?? ""),
+          finish: parseBoolean(button.finish, false),
           showHint: parseBoolean(button.showHint, false)
         }))
         : [],
@@ -506,13 +514,14 @@
   let currentStep = 0, currentAttempts = [], allResults = [];
   let currentUser = "";
   let pendingNextPageId = "";
+  let pendingFinish = false;
   let currentHintCount = 0;
   let currentPageCompleted = false;
   let currentSuccessMessage = "";
   let pageHistory = [];
   let sendQueue = Promise.resolve();
   const el = id => document.getElementById(id);
-  const progressStorageKey = `quiz-progress-v1:${quizConfig.id}`;
+  const progressStorageKey = `quiz-progress-v2:${quizConfig.id}`;
   el("login-submit").textContent = quizConfig.loginButtonText;
 
   function getAnswerRules(data) {
@@ -523,6 +532,7 @@
           rules.push({
             match: option.label,
             next: option.next,
+            finish: Boolean(option.finish),
             successMessage: "",
             caseSensitive: false,
             regex: false
@@ -599,7 +609,7 @@
   function readStoredProgress() {
     try {
       const progress = JSON.parse(sessionStorage.getItem(progressStorageKey));
-      if (!progress || progress.version !== 1 || progress.quizId !== quizConfig.id) return null;
+      if (!progress || progress.version !== 2 || progress.quizId !== quizConfig.id) return null;
       if (typeof progress.userId !== "string" || !progress.userId.trim()) return null;
       if (!Number.isInteger(progress.currentStep) || progress.currentStep < 0 || progress.currentStep >= quizPages.length) return null;
       const resultsCount = Array.isArray(progress.results) ? progress.results.length : 0;
@@ -624,13 +634,14 @@
     if (!currentUser || currentStep < 0 || currentStep >= quizPages.length) return;
     const answerField = getAnswerField(quizPages[currentStep]);
     const progress = {
-      version: 1,
+      version: 2,
       quizId: quizConfig.id,
       userId: currentUser,
       currentStep,
       results: allResults,
       attempts: currentAttempts,
       pendingNextPageId,
+      pendingFinish,
       hintCount: currentHintCount,
       pageCompleted: currentPageCompleted,
       successMessage: currentSuccessMessage,
@@ -676,6 +687,7 @@
     const hints = getHints(data);
     currentAttempts = Array.isArray(progress?.attempts) ? progress.attempts : [];
     pendingNextPageId = typeof progress?.pendingNextPageId === "string" ? progress.pendingNextPageId : "";
+    pendingFinish = Boolean(progress?.pendingFinish);
     currentHintCount = Math.min(hints.length, Math.max(0, Number(progress?.hintCount) || 0));
     currentPageCompleted = Boolean(progress?.pageCompleted);
     currentSuccessMessage = typeof progress?.successMessage === "string" ? progress.successMessage : "";
@@ -719,7 +731,7 @@
           }
           recordStepResult(buttonText, null);
           saveIntermediateResults();
-          goNext(buttonData.next || "");
+          goNext(buttonData.next || "", buttonData.finish);
         });
         answerButtons.append(button);
       }
@@ -920,15 +932,15 @@
   }
 
   function saveIntermediateResults() {
-    if (!quizConfig.postEachAnswer) return;
+    if (!quizConfig.postEnabled || !quizConfig.postEachAnswer) return;
     const payload = createPayload();
     sendQueue = sendQueue
       .then(() => postResults(payload))
       .catch(err => console.error("POST-Fehler beim Zwischenspeichern:", err, payload));
   }
 
-  function goNext(nextPageId = "") {
-    if (nextPageId === "end") {
+  function goNext(nextPageId = "", finish = false) {
+    if (finish) {
       currentStep = quizPages.length;
     } else if (nextPageId) {
       const targetIndex = quizPages.findIndex(page => page.id === nextPageId);
@@ -1027,12 +1039,13 @@
     if (data.continueOnWrongAnswer || (isCorrect && data.continueOnCorrectAnswer)) {
       recordStepResult(userVal, isCorrect);
       saveIntermediateResults();
-      goNext(matchedAnswer?.next || "");
+      goNext(matchedAnswer?.next || "", Boolean(matchedAnswer?.finish));
       return;
     }
 
     if (isCorrect) {
       pendingNextPageId = matchedAnswer?.next || "";
+      pendingFinish = Boolean(matchedAnswer?.finish);
       recordStepResult(userVal, true);
       currentPageCompleted = true;
       currentHintCount = 0;
@@ -1077,7 +1090,7 @@
     el("scale-value").textContent = e.target.value;
   });
 
-  el("next-btn").addEventListener("click", () => goNext(pendingNextPageId));
+  el("next-btn").addEventListener("click", () => goNext(pendingNextPageId, pendingFinish));
   el("back-btn").addEventListener("click", goBack);
 
   async function finishQuiz() {
@@ -1090,9 +1103,17 @@
     statusEl.textContent = "Abschlussdaten werden übermittelt...";
 
     const completedAt = new Date();
-    const payload = createPayload(completedAt.toISOString());
     const markdown = createFinalDocument(completedAt);
     if (quizConfig.showFinalDocument) renderFinalDocument(completedAt, markdown);
+
+    if (!quizConfig.postEnabled) {
+      clearStoredProgress();
+      statusEl.className = "status-box status-ok";
+      statusEl.textContent = "✅ Das Quiz ist abgeschlossen.";
+      return;
+    }
+
+    const payload = createPayload(completedAt.toISOString());
 
     try {
       await sendQueue;
@@ -1122,6 +1143,7 @@
     allResults = [];
     currentAttempts = [];
     pendingNextPageId = "";
+    pendingFinish = false;
     currentHintCount = 0;
     currentPageCompleted = false;
     currentSuccessMessage = "";

@@ -17,6 +17,7 @@
       userId: "anonymous",
       loginButtonText: "Starten",
       postUrl: "https://quiz-results.heller.cool/api/results",
+      postEnabled: true,
       postEachAnswer: false,
       postFormat: "both",       // "json", "md" oder "both"
       showFinalDocument: true,
@@ -31,7 +32,7 @@
         buttons: [
           { label: "OK", next: "station-1" },
           { label: "Hilfe", showHint: true },
-          { label: "Direkt abschließen", next: "end" }
+          { label: "Direkt abschließen", finish: true }
         ],
         hints: ["Zum Starten auf „OK“ klicken.", "Der Button „Hilfe“ führt nicht zur nächsten Seite."]
       },
