@@ -4,19 +4,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quiz-Beispiel: JavaScript-Variablen</title>
-  <link rel="stylesheet" href="quiz-basis.css">
-  <link rel="stylesheet" href="quiz-styling-weihnacht.css">
+  <title>Survey-Beispiel: JavaScript-Variablen</title>
+  <link rel="stylesheet" href="survey-basis.css">
+  <link rel="stylesheet" href="survey-styling-weihnacht.css">
 </head>
 
 <body>
-  <!-- Variante 1: Das Quiz wird mit JavaScript-Variablen definiert. -->
+  <!-- Variante 1: Das Survey wird mit JavaScript-Variablen definiert. -->
   <script>
-    const quiz = {
-      id: "beispielquiz",
+    const survey = {
+      id: "beispielsurvey",
       userId: "anonymous",
       loginButtonText: "Starten",
-      postUrl: "https://quiz-results.heller.cool/api/results",
+      postUrl: "https://survey-results.heller.cool/api/results",
       postEnabled: true,
       postEachAnswer: false,
       postFormat: "both",       // "json", "md" oder "both"
@@ -28,7 +28,7 @@
       {
         id: "start",
         content: `## Start (Button)\nEin Klick auf den Button führt zur angegebenen Seite. Ein Hilfe-Button zeigt stattdessen den nächsten Hinweis.`,
-        question: "Soll das Quiz starten?",
+        question: "Soll das Survey starten?",
         buttons: [
           { label: "OK", next: "station-1" },
           { label: "Hilfe", showHint: true },
@@ -63,7 +63,7 @@
       {
         id: "freitext",
         content: `## Freitext (mehrzeilig)\nDie sichtbare Höhe des Eingabefelds wird über \`rows\` festgelegt.`,
-        question: "Was nimmst du aus diesem Quiz mit?",
+        question: "Was nimmst du aus diesem Survey mit?",
         input: { type: "multiline", rows: 5 },
         continueOnWrongAnswer: true
       },
@@ -103,7 +103,7 @@
         id: "station-5",
         content: `## Station 5 (Abschluss)\nNoch eine Pflicht-Frage zum Schluss.`,
         question: "Wie heißt die Hauptstadt von Deutschland?",
-        successMessage: "✅ Berlin – damit hast du das Quiz abgeschlossen!",
+        successMessage: "✅ Berlin – damit hast du das Survey abgeschlossen!",
         input: { type: "text" },
         rules: [
           { match: "Berlin" }
@@ -114,8 +114,8 @@
   </script>
 
   <!-- Darstellung und Logik sind für beide Definitionen identisch. -->
-  <script src="quiz-styling-weihnacht.js"></script>
-  <script src="quiz-basis.js"></script>
+  <script src="survey-styling-weihnacht.js"></script>
+  <script src="survey-basis.js"></script>
 </body>
 
 </html>

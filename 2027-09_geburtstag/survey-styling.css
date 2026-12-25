@@ -1,7 +1,7 @@
 /*
- * Individuelles Quiz-Styling.
- * Diese Datei wird nach quiz-basis.css geladen und kann dessen Vorgaben
- * überschreiben. Die Farbwerte unten gelten für das gesamte Quiz.
+ * Individuelles Survey-Styling.
+ * Diese Datei wird nach survey-basis.css geladen und kann dessen Vorgaben
+ * überschreiben. Die Farbwerte unten gelten für das gesamte Survey.
  */
 :root {
   --primary: #2563eb;
@@ -13,7 +13,7 @@
   --border: #e2e8f0;
 }
 
-.quiz-header {
+.survey-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -23,7 +23,7 @@
   border-bottom: 1px solid var(--border);
 }
 
-.quiz-logo {
+.survey-logo {
   display: block;
   width: auto;
   max-width: min(240px, 45%);
@@ -32,7 +32,7 @@
   object-fit: contain;
 }
 
-.quiz-slogan {
+.survey-slogan {
   max-width: 55%;
   margin: 0 0 0 auto;
   color: var(--primary);
@@ -42,7 +42,7 @@
   text-align: right;
 }
 
-.quiz-footer {
+.survey-footer {
   margin-top: 2rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--border);
@@ -51,47 +51,47 @@
   line-height: 1.5;
 }
 
-.quiz-footer-meta {
+.survey-footer-meta {
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.35rem 1.5rem;
 }
 
-.quiz-footer p {
+.survey-footer p {
   margin: 0;
 }
 
-.quiz-footer .quiz-confidentiality {
+.survey-footer .survey-confidentiality {
   margin-top: 0.5rem;
   font-weight: 600;
 }
 
 @media (max-width: 520px) {
-  .quiz-header {
+  .survey-header {
     align-items: flex-start;
     flex-direction: column;
     gap: 0.75rem;
   }
 
-  .quiz-logo,
-  .quiz-slogan {
+  .survey-logo,
+  .survey-slogan {
     max-width: 100%;
   }
 
-  .quiz-slogan {
+  .survey-slogan {
     margin-left: 0;
     text-align: left;
   }
 
-  .quiz-footer-meta {
+  .survey-footer-meta {
     flex-direction: column;
   }
 }
 
 @media print {
-  .quiz-header,
-  .quiz-footer {
+  .survey-header,
+  .survey-footer {
     break-inside: avoid;
   }
 }

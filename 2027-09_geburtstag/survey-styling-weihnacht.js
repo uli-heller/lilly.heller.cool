@@ -1,6 +1,6 @@
 // Weihnachtsthema „Lillys Weihnachtsrätsel“.
-// Diese Datei anstelle von quiz-styling.js oder quiz-styling-dp.js einbinden.
-window.quizStyling = {
+// Diese Datei anstelle von survey-styling.js oder survey-styling-dp.js einbinden.
+window.surveyStyling = {
   logo: {
     src: "weihnachts-katze.jpg",
     alt: "Weihnachtskatze"
@@ -8,7 +8,7 @@ window.quizStyling = {
   title: "Lillys Weihnachtsrätsel",
   slogan: "Schönes Fest 2026",
 
-  // Fester Erstellungszeitpunkt des Quiz, nicht der Zeitpunkt des Seitenaufrufs.
+  // Fester Erstellungszeitpunkt des Survey, nicht der Zeitpunkt des Seitenaufrufs.
   // Leere Texte ("") blenden die jeweilige Angabe aus.
   createdAt: "",
   copyright: "",

@@ -1,6 +1,6 @@
 /*
  * Weihnachtsthema „Lillys Weihnachtsrätsel“.
- * Diese Datei anstelle von quiz-styling.css oder quiz-styling-dp.css nach quiz-basis.css einbinden.
+ * Diese Datei anstelle von survey-styling.css oder survey-styling-dp.css nach survey-basis.css einbinden.
  */
 :root {
   --primary: #a61c1c;
@@ -21,7 +21,7 @@ body {
     radial-gradient(circle at 90% 0%, rgba(27, 94, 58, 0.08), transparent 35%);
 }
 
-.quiz-header {
+.survey-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -31,12 +31,12 @@ body {
   border-bottom: 2px solid var(--christmas-gold);
 }
 
-.quiz-brand {
+.survey-brand {
   flex: 0 1 auto;
 }
 
 /* Etwa die Höhe des bisherigen Fragezeichens im logo.svg (60 px), im Seitenverhältnis 4:3. */
-.quiz-logo {
+.survey-logo {
   display: block;
   flex: 0 0 auto;
   width: 80px;
@@ -48,7 +48,7 @@ body {
   box-shadow: 0 2px 8px rgba(166, 28, 28, 0.18);
 }
 
-.quiz-title {
+.survey-title {
   margin: 0;
   color: var(--primary);
   font-family: Georgia, "Times New Roman", serif;
@@ -57,7 +57,7 @@ body {
   line-height: 1.25;
 }
 
-.quiz-slogan {
+.survey-slogan {
   max-width: 55%;
   margin: 0 0 0 auto;
   color: var(--christmas-green);
@@ -68,7 +68,7 @@ body {
   text-align: right;
 }
 
-.quiz-footer {
+.survey-footer {
   margin-top: 2rem;
   padding-top: 1.25rem;
   border-top: 1px solid var(--border);
@@ -77,43 +77,43 @@ body {
   line-height: 1.5;
 }
 
-.quiz-footer-meta {
+.survey-footer-meta {
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.35rem 1.5rem;
 }
 
-.quiz-footer p {
+.survey-footer p {
   margin: 0;
 }
 
-.quiz-footer .quiz-confidentiality {
+.survey-footer .survey-confidentiality {
   margin-top: 0.5rem;
   font-weight: 600;
 }
 
 @media (max-width: 520px) {
-  .quiz-header {
+  .survey-header {
     align-items: flex-start;
     flex-direction: column;
     gap: 0.75rem;
   }
 
-  .quiz-slogan {
+  .survey-slogan {
     margin-left: 0;
     max-width: 100%;
     text-align: left;
   }
 
-  .quiz-footer-meta {
+  .survey-footer-meta {
     flex-direction: column;
   }
 }
 
 @media print {
-  .quiz-header,
-  .quiz-footer {
+  .survey-header,
+  .survey-footer {
     break-inside: avoid;
   }
 }

@@ -87,8 +87,8 @@
     return input;
   }
 
-  function readDocumentQuiz(quizElement) {
-    const pages = Array.from(quizElement.children)
+  function readDocumentSurvey(surveyElement) {
+    const pages = Array.from(surveyElement.children)
       .filter(child => child.localName === "page")
       .map(page => {
         const inputElement = directChild(page, "input-field");
@@ -133,35 +133,35 @@
       });
 
     return {
-      id: childText(quizElement, "id") || "quiz",
-      postUrl: childText(quizElement, "post-url") || "/api/results",
-      authUrl: childText(quizElement, "auth-url") || "/api/user",
-      userId: childText(quizElement, "user-id"),
-      loginButtonText: childText(quizElement, "login-button-text") || "Quiz starten ➔",
-      successMessage: childText(quizElement, "success-message"),
-      postEnabled: childBool(quizElement, "post-enabled", true),
-      postEachAnswer: childBool(quizElement, "post-each-answer"),
-      postFormat: childText(quizElement, "post-format") || "json",
-      showFinalDocument: childBool(quizElement, "show-final-document"),
-      showBackButton: childBool(quizElement, "show-back-button", true),
+      id: childText(surveyElement, "id") || "survey",
+      postUrl: childText(surveyElement, "post-url") || "/api/results",
+      authUrl: childText(surveyElement, "auth-url") || "/api/user",
+      userId: childText(surveyElement, "user-id"),
+      loginButtonText: childText(surveyElement, "login-button-text") || "Survey starten ➔",
+      successMessage: childText(surveyElement, "success-message"),
+      postEnabled: childBool(surveyElement, "post-enabled", true),
+      postEachAnswer: childBool(surveyElement, "post-each-answer"),
+      postFormat: childText(surveyElement, "post-format") || "json",
+      showFinalDocument: childBool(surveyElement, "show-final-document"),
+      showBackButton: childBool(surveyElement, "show-back-button", true),
       pages
     };
   }
 
-  function normalizeQuiz(config) {
-    const quiz = config.quiz || config;
+  function normalizeSurvey(config) {
+    const survey = config.survey || config;
     const normalized = {
-      id: String(quiz.id ?? quiz.quizId ?? "quiz"),
-      postUrl: String(quiz.postUrl ?? "/api/results"),
-      authUrl: String(quiz.authUrl ?? "/api/user"),
-      userId: String(quiz.userId ?? ""),
-      loginButtonText: String(quiz.loginButtonText ?? "Quiz starten ➔"),
-      successMessage: String(quiz.successMessage ?? ""),
-      postEnabled: parseBoolean(quiz.postEnabled, true),
-      postEachAnswer: parseBoolean(quiz.postEachAnswer, false),
-      postFormat: String(quiz.postFormat ?? "json").trim().toLowerCase(),
-      showFinalDocument: parseBoolean(quiz.showFinalDocument, false),
-      showBackButton: parseBoolean(quiz.showBackButton, true),
+      id: String(survey.id ?? survey.surveyId ?? "survey"),
+      postUrl: String(survey.postUrl ?? "/api/results"),
+      authUrl: String(survey.authUrl ?? "/api/user"),
+      userId: String(survey.userId ?? ""),
+      loginButtonText: String(survey.loginButtonText ?? "Survey starten ➔"),
+      successMessage: String(survey.successMessage ?? ""),
+      postEnabled: parseBoolean(survey.postEnabled, true),
+      postEachAnswer: parseBoolean(survey.postEachAnswer, false),
+      postFormat: String(survey.postFormat ?? "json").trim().toLowerCase(),
+      showFinalDocument: parseBoolean(survey.showFinalDocument, false),
+      showBackButton: parseBoolean(survey.showBackButton, true),
       pages: Array.isArray(config.pages) ? config.pages.map(normalizePage) : []
     };
 
@@ -169,7 +169,7 @@
     if (!["json", "md", "both"].includes(normalized.postFormat)) {
       throw new Error('postFormat muss "json", "md" oder "both" sein.');
     }
-    if (!normalized.pages.length) throw new Error("Das Quiz enthält keine Seiten.");
+    if (!normalized.pages.length) throw new Error("Das Survey enthält keine Seiten.");
     return normalized;
   }
 
@@ -219,42 +219,42 @@
     };
   }
 
-  const quizElement = document.querySelector("quiz");
-  const quizConfig = normalizeQuiz(quizElement
-    ? readDocumentQuiz(quizElement)
-    : { quiz: typeof quiz !== "undefined" ? quiz : {}, pages: typeof pages !== "undefined" ? pages : [] });
-  const quizPages = quizConfig.pages;
+  const surveyElement = document.querySelector("survey");
+  const surveyConfig = normalizeSurvey(surveyElement
+    ? readDocumentSurvey(surveyElement)
+    : { survey: typeof survey !== "undefined" ? survey : {}, pages: typeof pages !== "undefined" ? pages : [] });
+  const surveyPages = surveyConfig.pages;
 
   document.body.insertAdjacentHTML("afterbegin", `
     <main>
-      <article class="quiz-card" id="auth-check">
+      <article class="survey-card" id="auth-check">
         <p>Anmeldung wird geprüft …</p>
       </article>
-      <article class="quiz-card" id="login-screen" style="display: none;">
+      <article class="survey-card" id="login-screen" style="display: none;">
         <h2>Anmeldung</h2>
-        <p>Bitte gib deine Nutzerkennung ein, bevor du das Quiz startest.</p>
+        <p>Bitte gib deine Nutzerkennung ein, bevor du das Survey startest.</p>
         <form id="login-form">
           <label for="user-id">Nutzerkennung</label>
           <input type="text" id="user-id" placeholder="z. B. teilnehmer-01" required maxlength="100" autocomplete="username">
-          <button type="submit" id="login-submit">Quiz starten ➔</button>
+          <button type="submit" id="login-submit">Survey starten ➔</button>
         </form>
       </article>
-      <div id="quiz-area" style="display: none;">
+      <div id="survey-area" style="display: none;">
         <div class="progress-wrapper">
           <div class="progress-info">
-            <span id="step-counter">Seite 1 von ${quizPages.length}</span>
+            <span id="step-counter">Seite 1 von ${surveyPages.length}</span>
             <span id="step-percent">0%</span>
           </div>
           <div class="progress-track">
             <div class="progress-fill" id="progress-bar"></div>
           </div>
         </div>
-        <article class="quiz-card" id="quiz-container">
+        <article class="survey-card" id="survey-container">
           <div id="markdown-content" class="content-area"></div>
           <hr>
           <div>
             <h4 id="question-text"></h4>
-            <form id="quiz-form">
+            <form id="survey-form">
               <input type="text" id="answer-input" placeholder="Deine Antwort hier eingeben..." required autocomplete="off">
               <textarea id="answer-textarea" rows="4" placeholder="Deine Antwort hier eingeben..." style="display: none;" disabled></textarea>
               <select id="answer-select" style="display: none;" disabled></select>
@@ -279,7 +279,7 @@
             <button id="next-btn" style="display: none; margin-top: 1.5rem; width: 100%;">Weiter zur nächsten Seite ➔</button>
           </div>
         </article>
-        <article class="quiz-card" id="end-screen" style="display: none; text-align: center;">
+        <article class="survey-card" id="end-screen" style="display: none; text-align: center;">
           <h2>🎉 Vielen Dank!</h2>
           <p>Du hast alle Stationen abgeschlossen.</p>
           <div id="submit-status" class="status-box status-sending">Daten werden übermittelt...</div>
@@ -309,7 +309,7 @@
   }
 
   function addBranding() {
-    const styling = window.quizStyling || {};
+    const styling = window.surveyStyling || {};
     const main = document.querySelector("main");
     const logo = styling.logo || {};
     const title = String(styling.title || "").trim();
@@ -320,15 +320,15 @@
 
     if (logo.src || title || slogan) {
       const header = document.createElement("header");
-      header.className = "quiz-header";
+      header.className = "survey-header";
 
       if (logo.src || title) {
         const brand = document.createElement("div");
-        brand.className = "quiz-brand";
+        brand.className = "survey-brand";
 
         if (logo.src) {
           const image = document.createElement("img");
-          image.className = "quiz-logo";
+          image.className = "survey-logo";
           image.src = logo.src;
           image.alt = logo.alt || "Logo";
           brand.append(image);
@@ -336,7 +336,7 @@
 
         if (title) {
           const titleElement = document.createElement("p");
-          titleElement.className = "quiz-title";
+          titleElement.className = "survey-title";
           titleElement.textContent = title;
           brand.append(titleElement);
         }
@@ -346,7 +346,7 @@
 
       if (slogan) {
         const sloganElement = document.createElement("p");
-        sloganElement.className = "quiz-slogan";
+        sloganElement.className = "survey-slogan";
         sloganElement.textContent = slogan;
         header.append(sloganElement);
       }
@@ -356,11 +356,11 @@
 
     if (createdAt || copyright || confidentiality) {
       const footer = document.createElement("footer");
-      footer.className = "quiz-footer";
+      footer.className = "survey-footer";
 
       if (createdAt || copyright) {
         const meta = document.createElement("div");
-        meta.className = "quiz-footer-meta";
+        meta.className = "survey-footer-meta";
 
         if (createdAt) {
           const created = document.createElement("p");
@@ -383,7 +383,7 @@
 
       if (confidentiality) {
         const notice = document.createElement("p");
-        notice.className = "quiz-confidentiality";
+        notice.className = "survey-confidentiality";
         notice.textContent = confidentiality;
         footer.append(notice);
       }
@@ -424,7 +424,7 @@
 
     // 1. Code-Blöcke extrahieren
     let source = md.trim().replace(/^([ \t]*)```[^\n`]*\r?\n([\s\S]*?)^[ \t]*```[ \t]*$/gim, (match, indent, code) => {
-      const marker = `@@QUIZ_CODE_BLOCK_${codeBlocks.length}@@`;
+      const marker = `@@SURVEY_CODE_BLOCK_${codeBlocks.length}@@`;
       const normalizedCode = code.replace(/\r\n?/g, "\n").replace(/\n$/, "")
         .split("\n")
         .map(line => line.startsWith(indent) ? line.slice(indent.length) : line)
@@ -439,7 +439,7 @@
     // 2. Inline-Code extrahieren (Backticks) - vor Pfeil-Ersetzung!
     // WICHTIG: Erst HTML-Entities decodieren (Browser liefert -&gt;), dann nur Basis-Escape
     source = source.replace(/`([^`]+)`/g, (match, code) => {
-      const marker = `@@QUIZ_INLINE_CODE_${inlineCodes.length}@@`;
+      const marker = `@@SURVEY_INLINE_CODE_${inlineCodes.length}@@`;
       const decoded = decodeHtmlEntities(code); // -&gt; -> ->
       inlineCodes.push(`<code style="background:#f1f5f9;padding:2px 5px;border-radius:4px;">${escapeHtmlBasic(decoded)}</code>`);
       return marker;
@@ -463,12 +463,12 @@
       .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
 
     // 5. Inline-Code-Marker durch echte HTML ersetzen
-    html = html.replace(/@@QUIZ_INLINE_CODE_(\d+)@@/g, (match, idx) => inlineCodes[Number(idx)]);
+    html = html.replace(/@@SURVEY_INLINE_CODE_(\d+)@@/g, (match, idx) => inlineCodes[Number(idx)]);
 
     // 6. Blöcke zusammenfügen (Code-Block-Marker ersetzen)
     return html.split(/\n\n+/).map(block => {
       const trimmed = block.trim();
-      const marker = trimmed.match(/^@@QUIZ_CODE_BLOCK_(\d+)@@$/);
+      const marker = trimmed.match(/^@@SURVEY_CODE_BLOCK_(\d+)@@$/);
       if (marker) return codeBlocks[Number(marker[1])];
       return trimmed.startsWith('<') ? trimmed : `<p>${trimmed.replace(/\n/g, '<br>')}</p>`;
     }).join('\n');
@@ -521,8 +521,8 @@
   let pageHistory = [];
   let sendQueue = Promise.resolve();
   const el = id => document.getElementById(id);
-  const progressStorageKey = `quiz-progress-v2:${quizConfig.id}`;
-  el("login-submit").textContent = quizConfig.loginButtonText;
+  const progressStorageKey = `survey-progress-v2:${surveyConfig.id}`;
+  el("login-submit").textContent = surveyConfig.loginButtonText;
 
   function getAnswerRules(data) {
     const rules = Array.isArray(data.rules) ? [...data.rules] : [];
@@ -572,7 +572,7 @@
   }
 
   function getSuccessMessage(data, matchedAnswer = null) {
-    return String(matchedAnswer?.successMessage || data?.successMessage || quizConfig.successMessage || "").trim()
+    return String(matchedAnswer?.successMessage || data?.successMessage || surveyConfig.successMessage || "").trim()
       || DEFAULT_SUCCESS_MESSAGE;
   }
 
@@ -609,14 +609,14 @@
   function readStoredProgress() {
     try {
       const progress = JSON.parse(sessionStorage.getItem(progressStorageKey));
-      if (!progress || progress.version !== 2 || progress.quizId !== quizConfig.id) return null;
+      if (!progress || progress.version !== 2 || progress.surveyId !== surveyConfig.id) return null;
       if (typeof progress.userId !== "string" || !progress.userId.trim()) return null;
-      if (!Number.isInteger(progress.currentStep) || progress.currentStep < 0 || progress.currentStep >= quizPages.length) return null;
+      if (!Number.isInteger(progress.currentStep) || progress.currentStep < 0 || progress.currentStep >= surveyPages.length) return null;
       const resultsCount = Array.isArray(progress.results) ? progress.results.length : 0;
       const validHistory = Array.isArray(progress.history)
         ? progress.history.filter(entry =>
             entry
-            && Number.isInteger(entry.step) && entry.step >= 0 && entry.step < quizPages.length
+            && Number.isInteger(entry.step) && entry.step >= 0 && entry.step < surveyPages.length
             && Number.isInteger(entry.resultsCount) && entry.resultsCount >= 0 && entry.resultsCount <= resultsCount
           )
         : [];
@@ -631,11 +631,11 @@
   }
 
   function saveProgress() {
-    if (!currentUser || currentStep < 0 || currentStep >= quizPages.length) return;
-    const answerField = getAnswerField(quizPages[currentStep]);
+    if (!currentUser || currentStep < 0 || currentStep >= surveyPages.length) return;
+    const answerField = getAnswerField(surveyPages[currentStep]);
     const progress = {
       version: 2,
-      quizId: quizConfig.id,
+      surveyId: surveyConfig.id,
       userId: currentUser,
       currentStep,
       results: allResults,
@@ -651,7 +651,7 @@
     try {
       sessionStorage.setItem(progressStorageKey, JSON.stringify(progress));
     } catch {
-      // Ohne verfügbaren sessionStorage funktioniert das Quiz wie bisher im Speicher.
+      // Ohne verfügbaren sessionStorage funktioniert das Survey wie bisher im Speicher.
     }
   }
 
@@ -671,8 +671,8 @@
   }
 
   function loadStep(index, progress = null) {
-    const data = quizPages[index];
-    const pct = Math.round((index / quizPages.length) * 100);
+    const data = surveyPages[index];
+    const pct = Math.round((index / surveyPages.length) * 100);
     const type = getInputType(data);
     const isSelection = type === "select";
     const isScale = type === "scale";
@@ -691,10 +691,10 @@
     currentHintCount = Math.min(hints.length, Math.max(0, Number(progress?.hintCount) || 0));
     currentPageCompleted = Boolean(progress?.pageCompleted);
     currentSuccessMessage = typeof progress?.successMessage === "string" ? progress.successMessage : "";
-    el("step-counter").textContent = `Seite ${index + 1} von ${quizPages.length}`;
+    el("step-counter").textContent = `Seite ${index + 1} von ${surveyPages.length}`;
     el("step-percent").textContent = `${pct}%`;
     el("progress-bar").style.width = `${pct}%`;
-    el("markdown-content").innerHTML = mdToHtml(data.content, Boolean(quizElement));
+    el("markdown-content").innerHTML = mdToHtml(data.content, Boolean(surveyElement));
     el("question-text").textContent = data.question;
 
     answerInput.value = "";
@@ -764,14 +764,14 @@
     el("feedback-box").style.display = "none";
     el("hint-box").style.display = "none";
     el("next-btn").style.display = "none";
-    el("back-btn").style.display = quizConfig.showBackButton && pageHistory.length > 1 ? "inline-block" : "none";
+    el("back-btn").style.display = surveyConfig.showBackButton && pageHistory.length > 1 ? "inline-block" : "none";
     if (isButtons) {
       el("action-btn").style.display = "none";
     } else if (!data.continueOnWrongAnswer) {
       el("action-btn").textContent = "Antwort prüfen";
       el("action-btn").style.display = "inline-block";
     } else {
-      el("action-btn").textContent = (index === quizPages.length - 1) ? "Abschließen & Absenden ✔" : "Weiter ➔";
+      el("action-btn").textContent = (index === surveyPages.length - 1) ? "Abschließen & Absenden ✔" : "Weiter ➔";
       el("action-btn").style.display = "inline-block";
     }
     updateHintButton(data);
@@ -793,7 +793,7 @@
         el("hint-box").style.display = "none";
         el("hint-btn").style.display = "none";
         el("action-btn").style.display = "none";
-        el("next-btn").textContent = (index === quizPages.length - 1) ? "Abschließen & Absenden ✔" : "Weiter zur nächsten Seite ➔";
+        el("next-btn").textContent = (index === surveyPages.length - 1) ? "Abschließen & Absenden ✔" : "Weiter zur nächsten Seite ➔";
         el("next-btn").style.display = "block";
         el("next-btn").focus();
       } else if (currentAttempts[currentAttempts.length - 1]?.correct === false) {
@@ -808,10 +808,10 @@
   function recordStepResult(finalVal, isCorrect) {
     allResults.push({
       step: currentStep + 1,
-      pageId: quizPages[currentStep].id,
-      question: quizPages[currentStep].question,
-      continueOnWrongAnswer: quizPages[currentStep].continueOnWrongAnswer,
-      continueOnCorrectAnswer: quizPages[currentStep].continueOnCorrectAnswer,
+      pageId: surveyPages[currentStep].id,
+      question: surveyPages[currentStep].question,
+      continueOnWrongAnswer: surveyPages[currentStep].continueOnWrongAnswer,
+      continueOnCorrectAnswer: surveyPages[currentStep].continueOnCorrectAnswer,
       finalAnswer: finalVal,
       correct: isCorrect,
       attemptCount: currentAttempts.length,
@@ -821,7 +821,7 @@
 
   function createPayload(completedAt = new Date().toISOString()) {
     return {
-      quizId: quizConfig.id,
+      surveyId: surveyConfig.id,
       userId: currentUser,
       completedAt,
       results: JSON.parse(JSON.stringify(allResults))
@@ -837,10 +837,10 @@
 
   function createFinalDocument(completedAt) {
     const lines = [
-      "# Quiz-Abschluss",
+      "# Survey-Abschluss",
       "",
-      `- **Quiz-ID:** ${escapeMarkdown(quizConfig.id)}`,
-      `- **Name des Quizzers:** ${escapeMarkdown(currentUser)}`,
+      `- **Survey-ID:** ${escapeMarkdown(surveyConfig.id)}`,
+      `- **Name des Survey-Teilnehmers:** ${escapeMarkdown(currentUser)}`,
       `- **Datum:** ${formatCreatedAt(completedAt.toISOString())}`,
       ""
     ];
@@ -866,14 +866,14 @@
 
     const title = document.createElement("h4");
     title.className = "final-document-heading";
-    title.textContent = "Quiz-Abschluss";
+    title.textContent = "Survey-Abschluss";
     content.append(title);
 
     const metadata = document.createElement("dl");
     metadata.className = "final-document-metadata";
     const entries = [
-      ["Quiz-ID", quizConfig.id],
-      ["Name des Quizzers", currentUser],
+      ["Survey-ID", surveyConfig.id],
+      ["Name des Survey-Teilnehmers", currentUser],
       ["Datum", formatCreatedAt(completedAt.toISOString())]
     ];
     for (const [label, value] of entries) {
@@ -910,7 +910,7 @@
   }
 
   async function postResults(payload) {
-    const res = await fetch(quizConfig.postUrl, {
+    const res = await fetch(surveyConfig.postUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
@@ -919,12 +919,12 @@
   }
 
   async function postFinalDocument(markdown) {
-    const res = await fetch(quizConfig.postUrl, {
+    const res = await fetch(surveyConfig.postUrl, {
       method: "POST",
       headers: {
         "Content-Type": "text/markdown; charset=utf-8",
-        "X-Quiz-Id": encodeURIComponent(quizConfig.id),
-        "X-Quiz-User": encodeURIComponent(currentUser)
+        "X-Survey-Id": encodeURIComponent(surveyConfig.id),
+        "X-Survey-User": encodeURIComponent(currentUser)
       },
       body: markdown
     });
@@ -932,7 +932,7 @@
   }
 
   function saveIntermediateResults() {
-    if (!quizConfig.postEnabled || !quizConfig.postEachAnswer) return;
+    if (!surveyConfig.postEnabled || !surveyConfig.postEachAnswer) return;
     const payload = createPayload();
     sendQueue = sendQueue
       .then(() => postResults(payload))
@@ -941,19 +941,19 @@
 
   function goNext(nextPageId = "", finish = false) {
     if (finish) {
-      currentStep = quizPages.length;
+      currentStep = surveyPages.length;
     } else if (nextPageId) {
-      const targetIndex = quizPages.findIndex(page => page.id === nextPageId);
+      const targetIndex = surveyPages.findIndex(page => page.id === nextPageId);
       if (targetIndex < 0) throw new Error(`Unbekannte Seiten-ID: ${nextPageId}`);
       currentStep = targetIndex;
     } else {
       currentStep++;
     }
-    if (currentStep < quizPages.length) {
+    if (currentStep < surveyPages.length) {
       pageHistory.push({ step: currentStep, resultsCount: allResults.length });
       loadStep(currentStep);
     } else {
-      finishQuiz();
+      finishSurvey();
     }
   }
 
@@ -966,7 +966,7 @@
     loadStep(currentStep);
   }
 
-  function startQuiz(userId) {
+  function startSurvey(userId) {
     currentUser = String(userId || "").trim();
     if (!currentUser) return;
     const storedProgress = readStoredProgress();
@@ -977,20 +977,20 @@
     el("auth-check").style.display = "none";
     el("login-screen").style.display = "none";
     el("end-screen").style.display = "none";
-    el("quiz-container").style.display = "block";
-    el("quiz-area").style.display = "block";
+    el("survey-container").style.display = "block";
+    el("survey-area").style.display = "block";
     loadStep(currentStep, progress);
   }
 
-  async function initializeQuiz() {
-    if (String(quizConfig.userId || "").trim()) {
-      startQuiz(quizConfig.userId);
+  async function initializeSurvey() {
+    if (String(surveyConfig.userId || "").trim()) {
+      startSurvey(surveyConfig.userId);
       return;
     }
 
-    if (quizConfig.authUrl) {
+    if (surveyConfig.authUrl) {
       try {
-        const res = await fetch(quizConfig.authUrl, {
+        const res = await fetch(surveyConfig.authUrl, {
           headers: { "Accept": "application/json" },
           credentials: "same-origin",
           cache: "no-store"
@@ -998,7 +998,7 @@
         if (res.ok) {
           const identity = await res.json();
           if (typeof identity.userId === "string" && identity.userId.trim()) {
-            startQuiz(identity.userId);
+            startSurvey(identity.userId);
             return;
           }
         }
@@ -1009,7 +1009,7 @@
 
     const storedProgress = readStoredProgress();
     if (storedProgress) {
-      startQuiz(storedProgress.userId);
+      startSurvey(storedProgress.userId);
       return;
     }
 
@@ -1020,12 +1020,12 @@
 
   el("login-form").addEventListener("submit", e => {
     e.preventDefault();
-    startQuiz(el("user-id").value);
+    startSurvey(el("user-id").value);
   });
 
-  el("quiz-form").addEventListener("submit", e => {
+  el("survey-form").addEventListener("submit", e => {
     e.preventDefault();
-    const data = quizPages[currentStep];
+    const data = surveyPages[currentStep];
     if (getInputType(data) === "buttons") return;
     const answerField = getAnswerField(data);
     const userVal = answerField.value.trim();
@@ -1059,7 +1059,7 @@
       el("hint-btn").style.display = "none";
       answerField.disabled = true;
       el("action-btn").style.display = "none";
-      el("next-btn").textContent = (currentStep === quizPages.length - 1) ? "Abschließen & Absenden ✔" : "Weiter zur nächsten Seite ➔";
+      el("next-btn").textContent = (currentStep === surveyPages.length - 1) ? "Abschließen & Absenden ✔" : "Weiter zur nächsten Seite ➔";
       el("next-btn").style.display = "block";
       el("next-btn").focus();
     } else {
@@ -1075,7 +1075,7 @@
   });
 
   el("hint-btn").addEventListener("click", () => {
-    const data = quizPages[currentStep];
+    const data = surveyPages[currentStep];
     const hints = getHints(data);
     currentHintCount = Math.min(hints.length, currentHintCount + 1);
     showHints(hints.slice(0, currentHintCount));
@@ -1083,8 +1083,8 @@
     saveProgress();
   });
 
-  el("quiz-form").addEventListener("input", saveProgress);
-  el("quiz-form").addEventListener("change", saveProgress);
+  el("survey-form").addEventListener("input", saveProgress);
+  el("survey-form").addEventListener("change", saveProgress);
 
   el("answer-scale").addEventListener("input", e => {
     el("scale-value").textContent = e.target.value;
@@ -1093,10 +1093,10 @@
   el("next-btn").addEventListener("click", () => goNext(pendingNextPageId, pendingFinish));
   el("back-btn").addEventListener("click", goBack);
 
-  async function finishQuiz() {
+  async function finishSurvey() {
     el("progress-bar").style.width = "100%";
     el("step-percent").textContent = "100%";
-    el("quiz-container").style.display = "none";
+    el("survey-container").style.display = "none";
     el("end-screen").style.display = "block";
     const statusEl = el("submit-status");
     statusEl.className = "status-box status-sending";
@@ -1104,12 +1104,12 @@
 
     const completedAt = new Date();
     const markdown = createFinalDocument(completedAt);
-    if (quizConfig.showFinalDocument) renderFinalDocument(completedAt, markdown);
+    if (surveyConfig.showFinalDocument) renderFinalDocument(completedAt, markdown);
 
-    if (!quizConfig.postEnabled) {
+    if (!surveyConfig.postEnabled) {
       clearStoredProgress();
       statusEl.className = "status-box status-ok";
-      statusEl.textContent = "✅ Das Quiz ist abgeschlossen.";
+      statusEl.textContent = "✅ Das Survey ist abgeschlossen.";
       return;
     }
 
@@ -1118,8 +1118,8 @@
     try {
       await sendQueue;
       const submissions = [];
-      if (["json", "both"].includes(quizConfig.postFormat)) submissions.push(postResults(payload));
-      if (["md", "both"].includes(quizConfig.postFormat)) submissions.push(postFinalDocument(markdown));
+      if (["json", "both"].includes(surveyConfig.postFormat)) submissions.push(postResults(payload));
+      if (["md", "both"].includes(surveyConfig.postFormat)) submissions.push(postFinalDocument(markdown));
       const outcomes = await Promise.allSettled(submissions);
       const failures = outcomes.filter(outcome => outcome.status === "rejected");
       if (failures.length) {
@@ -1137,7 +1137,7 @@
     }
   }
 
-  function restartQuiz() {
+  function restartSurvey() {
     clearStoredProgress();
     currentStep = 0;
     allResults = [];
@@ -1151,15 +1151,15 @@
     sendQueue = Promise.resolve();
     el("final-document").hidden = true;
     el("end-screen").style.display = "none";
-    el("quiz-container").style.display = "block";
+    el("survey-container").style.display = "block";
     loadStep(0);
   }
 
-  el("restart-btn").addEventListener("click", restartQuiz);
+  el("restart-btn").addEventListener("click", restartSurvey);
   el("reset-btn").addEventListener("click", () => {
-    if (window.confirm("Quiz wirklich neu starten? Alle bisherigen Eingaben auf diesem Gerät gehen verloren.")) {
-      restartQuiz();
+    if (window.confirm("Survey wirklich neu starten? Alle bisherigen Eingaben auf diesem Gerät gehen verloren.")) {
+      restartSurvey();
     }
   });
-  initializeQuiz();
+  initializeSurvey();
 })();

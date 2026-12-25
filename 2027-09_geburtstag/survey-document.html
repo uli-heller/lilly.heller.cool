@@ -4,18 +4,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quiz-Beispiel: Dokument</title>
-  <link rel="stylesheet" href="quiz-basis.css">
-  <link rel="stylesheet" href="quiz-styling-weihnacht.css">
+  <title>Survey-Beispiel: Dokument</title>
+  <link rel="stylesheet" href="survey-basis.css">
+  <link rel="stylesheet" href="survey-styling-weihnacht.css">
 </head>
 
 <body>
-  <!-- Variante 2: Das Quiz wird als Dokument definiert. -->
-  <quiz>
-    <id>beispielquiz</id>
+  <!-- Variante 2: Das Survey wird als Dokument definiert. -->
+  <survey>
+    <id>beispielsurvey</id>
     <user-id>anonymous</user-id>
     <login-button-text>Starten</login-button-text>
-    <post-url>https://quiz-results.heller.cool/api/results</post-url>
+    <post-url>https://survey-results.heller.cool/api/results</post-url>
     <post-enabled>true</post-enabled>
     <post-each-answer>false</post-each-answer>
     <post-format>both</post-format>
@@ -39,7 +39,7 @@
         ```
         
       </content>
-      <question>Soll das Quiz starten?</question>
+      <question>Soll das Survey starten?</question>
       <buttons>
         <button>
           <label>OK</label>
@@ -113,7 +113,7 @@
         ## Freitext (mehrzeilig)
         Die sichtbare Höhe des Eingabefelds wird über <code>rows</code> festgelegt.
       </content>
-      <question>Was nimmst du aus diesem Quiz mit?</question>
+      <question>Was nimmst du aus diesem Survey mit?</question>
       <input-field>
         <type>multiline</type>
         <rows>5</rows>
@@ -180,7 +180,7 @@
         Noch eine Pflicht-Frage zum Schluss.
       </content>
       <question>Wie heißt die Hauptstadt von Deutschland?</question>
-      <success-message>✅ Berlin – damit hast du das Quiz abgeschlossen!</success-message>
+      <success-message>✅ Berlin – damit hast du das Survey abgeschlossen!</success-message>
       <input-field>
         <type>text</type>
       </input-field>
@@ -191,11 +191,11 @@
       </rules>
       <continue-on-wrong-answer>false</continue-on-wrong-answer>
     </page>
-  </quiz>
+  </survey>
 
   <!-- Darstellung und Logik sind für beide Definitionen identisch. -->
-  <script src="quiz-styling-weihnacht.js"></script>
-  <script src="quiz-basis.js"></script>
+  <script src="survey-styling-weihnacht.js"></script>
+  <script src="survey-basis.js"></script>
 </body>
 
 </html>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Kleines, abhängigkeitsfreies Backend für die Quiz-Ergebnisse."""
+"""Kleines, abhängigkeitsfreies Backend für die Survey-Ergebnisse."""
 
 import json
 import os
@@ -12,7 +12,7 @@ from urllib.parse import unquote, urlparse
 
 HOST = os.environ.get("HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", "8080"))
-DATA_DIR = Path(os.environ.get("QUIZ_DATA_DIR", "./quiz-daten")).resolve()
+DATA_DIR = Path(os.environ.get("SURVEY_DATA_DIR", "./survey-daten")).resolve()
 ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "").strip()
 OIDC_USER_HEADER = "X-OIDC-User"
 MAX_BODY_SIZE = 1024 * 1024
@@ -21,20 +21,20 @@ MAX_BODY_SIZE = 1024 * 1024
 def safe_component(value):
     """Erzeugt einen sicheren Datei- bzw. Verzeichnisnamen."""
     if not isinstance(value, str) or not value.strip():
-        raise ValueError("quizId und userId müssen nicht-leere Texte sein")
+        raise ValueError("surveyId und userId müssen nicht-leere Texte sein")
     value = re.sub(r"[^\w.@+-]+", "_", value.strip(), flags=re.UNICODE)
     value = value.strip(" .")[:100].rstrip(" .")
     if not value:
-        raise ValueError("quizId und userId enthalten keine verwendbaren Zeichen")
+        raise ValueError("surveyId und userId enthalten keine verwendbaren Zeichen")
     return value
 
 
-def save_document(quiz_id, user_id, extension, write_content):
+def save_document(survey_id, user_id, extension, write_content):
     """Speichert ein Ergebnisdokument atomar unter einer eindeutigen Datei."""
-    quiz_id = safe_component(quiz_id)
+    survey_id = safe_component(survey_id)
     user_id = safe_component(user_id)
-    quiz_dir = DATA_DIR / quiz_id
-    quiz_dir.mkdir(parents=True, exist_ok=True)
+    survey_dir = DATA_DIR / survey_id
+    survey_dir.mkdir(parents=True, exist_ok=True)
 
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     base_name = f"{user_id}_{timestamp}"
@@ -42,11 +42,11 @@ def save_document(quiz_id, user_id, extension, write_content):
     # Der exklusive Link verhindert, dass gleichzeitige Requests Dateien überschreiben.
     for counter in range(1000):
         suffix = "" if counter == 0 else f"_{counter}"
-        destination = quiz_dir / f"{base_name}{suffix}.{extension}"
+        destination = survey_dir / f"{base_name}{suffix}.{extension}"
         temporary_name = None
         try:
             # Erst in eine temporäre Datei schreiben, dann atomar verlinken.
-            fd, temporary_name = tempfile.mkstemp(dir=quiz_dir, prefix=".tmp-", suffix=f".{extension}")
+            fd, temporary_name = tempfile.mkstemp(dir=survey_dir, prefix=".tmp-", suffix=f".{extension}")
             with os.fdopen(fd, "w", encoding="utf-8") as file:
                 write_content(file)
             os.link(temporary_name, destination)
@@ -65,21 +65,21 @@ def save_payload(payload):
         json.dump(payload, file, ensure_ascii=False, indent=2)
         file.write("\n")
 
-    return save_document(payload.get("quizId"), payload.get("userId"), "json", write_json)
+    return save_document(payload.get("surveyId"), payload.get("userId"), "json", write_json)
 
 
-def save_markdown(markdown, quiz_id, user_id):
+def save_markdown(markdown, survey_id, user_id):
     if not markdown.strip():
         raise ValueError("Markdown-Dokument darf nicht leer sein")
 
     def write_markdown(file):
         file.write(markdown.rstrip() + "\n")
 
-    return save_document(quiz_id, user_id, "md", write_markdown)
+    return save_document(survey_id, user_id, "md", write_markdown)
 
 
-class QuizHandler(BaseHTTPRequestHandler):
-    server_version = "QuizBackend/1.0"
+class SurveyHandler(BaseHTTPRequestHandler):
+    server_version = "SurveyBackend/1.0"
 
     def end_headers(self):
         if ALLOWED_ORIGIN:
@@ -107,7 +107,7 @@ class QuizHandler(BaseHTTPRequestHandler):
         self.send_response(204)
         self.send_header("Allow", "POST, OPTIONS")
         self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Quiz-Id, X-Quiz-User")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Survey-Id, X-Survey-User")
         self.send_header("Access-Control-Max-Age", "600")
         self.send_header("Content-Length", "0")
         self.end_headers()
@@ -144,9 +144,9 @@ class QuizHandler(BaseHTTPRequestHandler):
                     payload["userId"] = authenticated_user
                 filename = save_payload(payload)
             else:
-                quiz_id = unquote(self.headers.get("X-Quiz-Id", ""), errors="strict")
-                user_id = unquote(self.headers.get("X-Quiz-User", ""), errors="strict")
-                filename = save_markdown(body, quiz_id, authenticated_user or user_id)
+                survey_id = unquote(self.headers.get("X-Survey-Id", ""), errors="strict")
+                user_id = unquote(self.headers.get("X-Survey-User", ""), errors="strict")
+                filename = save_markdown(body, survey_id, authenticated_user or user_id)
         except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as error:
             self.send_json(400, {"error": str(error)})
             return
@@ -171,6 +171,6 @@ class QuizHandler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    print(f"Quiz-Backend: http://{HOST}:{PORT}/api/results")
+    print(f"Survey-Backend: http://{HOST}:{PORT}/api/results")
     print(f"Datenverzeichnis: {DATA_DIR}")
-    ThreadingHTTPServer((HOST, PORT), QuizHandler).serve_forever()
+    ThreadingHTTPServer((HOST, PORT), SurveyHandler).serve_forever()

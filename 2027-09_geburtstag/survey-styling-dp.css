@@ -1,6 +1,6 @@
 /*
- * DP-Theme für das Quiz, angelehnt an daemons-point.com.
- * Diese Datei anstelle von quiz-styling.css oder quiz-styling-weihnacht.css nach quiz-basis.css einbinden.
+ * DP-Theme für das Survey, angelehnt an daemons-point.com.
+ * Diese Datei anstelle von survey-styling.css oder survey-styling-weihnacht.css nach survey-basis.css einbinden.
  */
 :root {
   --primary: #cca600;
@@ -30,7 +30,7 @@ body {
   color: var(--text);
 }
 
-.quiz-header {
+.survey-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -42,11 +42,11 @@ body {
   background: var(--dp-yellow);
 }
 
-.quiz-brand {
+.survey-brand {
   flex: 0 1 auto;
 }
 
-.quiz-logo {
+.survey-logo {
   display: block;
   flex: 0 1 174px;
   width: 174px;
@@ -56,7 +56,7 @@ body {
   object-fit: contain;
 }
 
-.quiz-title {
+.survey-title {
   color: #000000;
   font-family: "League Gothic", "Arial Narrow", Arial, sans-serif;
   font-size: clamp(1.35rem, 3.5vw, 1.9rem);
@@ -64,7 +64,7 @@ body {
   line-height: 1.2;
 }
 
-.quiz-slogan {
+.survey-slogan {
   flex: 0 0 auto;
   max-width: 58%;
   margin: 0 0 0 auto;
@@ -104,7 +104,7 @@ main {
   background: var(--dp-yellow);
 }
 
-.quiz-card {
+.survey-card {
   padding: 2rem;
   border: 1px solid var(--dp-yellow-border);
   border-radius: 6px;
@@ -115,14 +115,14 @@ main {
 .content-area h1,
 .content-area h2,
 .content-area h3,
-.quiz-card > h2,
+.survey-card > h2,
 .final-document-heading {
   color: #222222;
   font-family: Lato, "Helvetica Neue", Arial, sans-serif;
 }
 
 .content-area h2,
-.quiz-card > h2 {
+.survey-card > h2 {
   padding-bottom: 0.5rem;
   border-bottom: 1px solid #ffec99;
 }
@@ -145,16 +145,16 @@ main {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
 }
 
-/* Kompakte Listen überall im Quiz */
-.quiz-card ul,
-.quiz-card ol,
+/* Kompakte Listen überall im Survey */
+.survey-card ul,
+.survey-card ol,
 main ul,
 main ol {
   margin: 0.35rem 0 0.75rem;
   padding-left: 1.4rem;
 }
 
-.quiz-card li,
+.survey-card li,
 main li {
   margin: 0 0 0.25rem 0;
   padding: 0;
@@ -162,7 +162,7 @@ main li {
 }
 
 /* Jegliche Absätze oder Container innerhalb von Listenpunkten ohne Abstand */
-.quiz-card li p,
+.survey-card li p,
 main li p {
   margin: 0 !important;
   padding: 0 !important;
@@ -170,9 +170,9 @@ main li p {
 }
 
 /* Falls der Parser <br>-Tags nach jedem Punkt einfügt */
-.quiz-card li > br:last-child,
+.survey-card li > br:last-child,
 main li > br:last-child,
-.quiz-card ul > br,
+.survey-card ul > br,
 main ul > br {
   display: none;
 }
@@ -293,7 +293,7 @@ button.secondary:hover {
   color: #fff6cc;
 }
 
-.quiz-footer {
+.survey-footer {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -309,24 +309,24 @@ button.secondary:hover {
   line-height: 1.3;
 }
 
-.quiz-footer-meta {
+.survey-footer-meta {
   display: contents;
 }
 
-.quiz-footer p {
+.survey-footer p {
   margin: 0;
   white-space: nowrap;
 }
 
-.quiz-footer-meta > p:first-child {
+.survey-footer-meta > p:first-child {
   text-align: left;
 }
 
-.quiz-footer-meta > p:nth-child(2) {
+.survey-footer-meta > p:nth-child(2) {
   text-align: center;
 }
 
-.quiz-footer .quiz-confidentiality {
+.survey-footer .survey-confidentiality {
   justify-self: end;
   margin: 0;
   color: #3d3200;
@@ -338,7 +338,7 @@ button.secondary:hover {
     padding: 1rem 0.65rem;
   }
 
-  .quiz-header {
+  .survey-header {
     gap: 1rem;
     padding: 1.25rem;
   }
@@ -347,11 +347,11 @@ button.secondary:hover {
     padding: 1.25rem 1rem 1.5rem;
   }
 
-  .quiz-card {
+  .survey-card {
     padding: 1.25rem;
   }
 
-  .quiz-footer {
+  .survey-footer {
     gap: 0.75rem;
     padding: 0.6rem 0.75rem;
     font-size: 0.7rem;
@@ -359,17 +359,17 @@ button.secondary:hover {
 }
 
 @media (max-width: 520px) {
-  .quiz-header {
+  .survey-header {
     gap: 0.75rem;
   }
 
-  .quiz-logo {
+  .survey-logo {
     flex-basis: 130px;
     width: 130px;
     max-width: 44%;
   }
 
-  .quiz-slogan {
+  .survey-slogan {
     max-width: 52%;
     margin-left: auto;
     font-size: clamp(1.05rem, 5.5vw, 1.35rem);
@@ -382,8 +382,8 @@ button.secondary:hover {
     background: #ffffff;
   }
 
-  .quiz-header,
-  .quiz-footer {
+  .survey-header,
+  .survey-footer {
     break-inside: avoid;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
@@ -395,7 +395,7 @@ button.secondary:hover {
     border: 0;
   }
 
-  .quiz-card {
+  .survey-card {
     box-shadow: none;
   }
 }

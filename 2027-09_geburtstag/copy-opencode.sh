@@ -1,6 +1,6 @@
 #!/bin/sh
 
-OPENCODE="${HOME}/shared-with-opencode/quiz"
+OPENCODE="${HOME}/shared-with-opencode/survey"
 find . -type f|while read -r f; do
   if [ -e "${OPENCODE}/${f}" ]; then
     cp -v "${OPENCODE}/${f}" "${f}"
@@ -11,8 +11,8 @@ find . -type f|while read -r f; do
 	    ;;
     esac
     test -n "${APPLY_STYLING}" && {
-	sed -i -e "s/quiz-styling.css/quiz-styling-dp.css/g" "${f}"
-	sed -i -e "s/quiz-styling.js/quiz-styling-dp.js/g" "${f}"
+	sed -i -e "s/survey-styling.css/survey-styling-dp.css/g" "${f}"
+	sed -i -e "s/survey-styling.js/survey-styling-dp.js/g" "${f}"
     }
   else
     echo "Skipping '${f}'"
