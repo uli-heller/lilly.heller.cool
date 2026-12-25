@@ -1,9 +1,9 @@
 // Weihnachtsthema „Lillys Weihnachtsrätsel“.
-// Diese Datei anstelle von quiz-styling.js einbinden.
+// Diese Datei anstelle von quiz-styling.js oder quiz-styling-dp.js einbinden.
 window.quizStyling = {
   logo: {
-    src: "katze-geschenk.jpg",
-    alt: "Katze mit Weihnachtsgeschenk"
+    src: "weihnachts-katze.jpg",
+    alt: "Weihnachtskatze"
   },
   title: "Lillys Weihnachtsrätsel",
   slogan: "Schönes Fest 2026",
