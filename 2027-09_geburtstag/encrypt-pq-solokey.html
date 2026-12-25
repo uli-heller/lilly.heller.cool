@@ -10,17 +10,17 @@
 </head>
 
 <body>
-  <!-- Variante 2: Dasselbe Quiz wird als Dokument definiert. -->
-  <quiz
-    id="pq-solokey"
-    login-button-text="Starten"
-    post-url="https://surveys.heller.cool/api/ergebnisse"
-    post-each-answer="y"
-    post-format="both"
-    show-final-document="y"
-    hidden
-  >
-    <page pageId="start">
+  <!-- Dokument-Variante: Das Quiz wird als Dokument definiert. -->
+  <quiz>
+    <id>pq-solokey</id>
+    <login-button-text>Starten</login-button-text>
+    <post-url>https://surveys.heller.cool/api/ergebnisse</post-url>
+    <post-each-answer>true</post-each-answer>
+    <post-format>both</post-format>
+    <show-final-document>true</show-final-document>
+
+    <page>
+      <id>start</id>
       <content>
         ## PQ- und KI-sichere Verschlüsselung mit Solokey
 
@@ -35,18 +35,24 @@
         Andere FIDO-Keys (bspw. Yubikey) dürfen nicht angeschlossen sein!
       </content>
       <question>Voraussetzungen erfüllt?</question>
-      <answers>
-        <button text="Ja"</button>
-        <button text="Nein" show-hint="y"></button>
-      </answers>
-      <continue-on-wrong-answer>n</continue-on-wrong-answer>
+      <buttons>
+        <button>
+          <label>Ja</label>
+          <next>inventarnummer</next>
+        </button>
+        <button>
+          <label>Nein</label>
+          <show-hint>true</show-hint>
+        </button>
+      </buttons>
       <hints>
         <hint>Wenn die Voraussetzungen nicht erfüllt sind, dann bitte ABBRECHEN!</hint>
         <hint>Auf Wiedersehen!</hint>
       </hints>
     </page>
 
-    <page pageId="inventarnummer">
+    <page>
+      <id>inventarnummer</id>
       <content>
         ## Inventarnummer vom Solokey
 
@@ -56,18 +62,24 @@
         Beispiel einer Inventarnummer: DP-0102
       </content>
       <question>Welche Inventarnummer hat Dein Solokey?</question>
-      <answers>
-        <answer match="/DP-[0-9]{4}/"></answer>
-      </answers>
-      <!--<answers type="multiline" rows="5"></answers>-->
-      <!--<continue-on-wrong-answer>y</continue-on-wrong-answer>-->
+      <input>
+        <type>text</type>
+      </input>
+      <rules>
+        <rule>
+          <match>DP-[0-9]{4}</match>
+          <regex>true</regex>
+          <next>system-info</next>
+        </rule>
+      </rules>
+      <continue-on-correct-answer>true</continue-on-correct-answer>
       <hints>
         <hint>Beispiel einer Inventarnummer: DP-0102</hint>
       </hints>
-      <continue-on-correct-answer>y</continue-on-correct-answer>
     </page>
 
-    <page pageId="system-info">
+    <page>
+      <id>system-info</id>
       <content>
         ## Systeminformationen abfragen
 
@@ -85,8 +97,11 @@
         Kopiere die Kommandos und Ausgaben in untenstehendes Eingabefeld!
       </content>
       <question>Wie sehen die eingegeben Kommandos und Ausgaben aus?</question>
-      <answers type="multiline" rows="5"></answers>
-      <continue-on-wrong-answer>y</continue-on-wrong-answer>
+      <input>
+        <type>multiline</type>
+        <rows>5</rows>
+      </input>
+      <continue-on-wrong-answer>true</continue-on-wrong-answer>
       <hints>
         <hint>Kommandozeile kannst Du öffnen mit Ctrl-Alt-t (oder Strg-Alt-t)</hint>
         <hint>Am besten kopierst Du alle Befehle in die Kommandozeile!</hint>
@@ -95,7 +110,8 @@
       </hints>
     </page>
 
-    <page pageId="validierung-dptools">
+    <page>
+      <id>validierung-dptools</id>
       <content>
         ## Validierung "dptools"
 
@@ -114,19 +130,28 @@
         ```
       </content>
       <question>Wie sieht die Ausgabe aus?</question>
-      <answers>
-        <answer match="dptools OK" next="dptools-OK"></answer>
-        <answer match="dptools KO" next="dptools-KO"></answer>
-      </answers>
-      <continue-on-wrong-answer>n</continue-on-wrong-answer>
-      <continue-on-correct-answer>y</continue-on-correct-answer>
+      <input>
+        <type>text</type>
+      </input>
+      <rules>
+        <rule>
+          <match>dptools OK</match>
+          <next>dptools-OK</next>
+        </rule>
+        <rule>
+          <match>dptools KO</match>
+          <next>dptools-KO</next>
+        </rule>
+      </rules>
+      <continue-on-correct-answer>true</continue-on-correct-answer>
       <hints>
         <hint>Ungewöhnlich!</hint>
         <hint>Eigentlich kann's nur 'dptools OK' oder 'dptools KO' sein!</hint>
       </hints>
     </page>
 
-    <page pageId="dptools-KO">
+    <page>
+      <id>dptools-KO</id>
       <content>
         ## Obsolete Version von "dptools"
 
@@ -144,13 +169,16 @@
         Beginne nach Korrektur von vorne!
       </content>
       <question>Schade!</question>
-      <answers>
-        <button text="Ende" next="end"></button>
-      </answers>
-      <continue-on-wrong-answer>y</continue-on-wrong-answer>
+      <buttons>
+        <button>
+          <label>Ende</label>
+          <next>end</next>
+        </button>
+      </buttons>
     </page>
-    
-    <page pageId="dptools-OK">
+
+    <page>
+      <id>dptools-OK</id>
       <content>
         ## Validierung "dptools-age-plugin-fido2-hmac"
 
@@ -169,19 +197,28 @@
         ```
       </content>
       <question>Wie sieht die Ausgabe aus?</question>
-      <answers>
-        <answer match="dptools-age-plugin-fido2-hmac OK" next="dptools-age-plugin-fido2-hmac-OK"></answer>
-        <answer match="dptools-age-plugin-fido2-hmac KO" next="dptools-age-plugin-fido2-hmac-KO"></answer>
-      </answers>
-      <continue-on-wrong-answer>n</continue-on-wrong-answer>
-      <continue-on-correct-answer>y</continue-on-correct-answer>
+      <input>
+        <type>text</type>
+      </input>
+      <rules>
+        <rule>
+          <match>dptools-age-plugin-fido2-hmac OK</match>
+          <next>dptools-age-plugin-fido2-hmac-OK</next>
+        </rule>
+        <rule>
+          <match>dptools-age-plugin-fido2-hmac KO</match>
+          <next>dptools-age-plugin-fido2-hmac-KO</next>
+        </rule>
+      </rules>
+      <continue-on-correct-answer>true</continue-on-correct-answer>
       <hints>
         <hint>Ungewöhnlich!</hint>
         <hint>Eigentlich kann's nur 'dptools-age-plugin-fido2-hmac OK' oder 'dptools-age-plugin-fido2-hmac KO' sein!</hint>
       </hints>
     </page>
 
-    <page pageId="dptools-age-plugin-fido2-hmac-KO">
+    <page>
+      <id>dptools-age-plugin-fido2-hmac-KO</id>
       <content>
         ## Obsolete Version von "dptools-age-plugin-fido2-hmacs"
 
@@ -199,13 +236,16 @@
         Beginne nach Korrektur von vorne!
       </content>
       <question>Schade!</question>
-      <answers>
-        <button text="Ende" next="end"></button>
-      </answers>
-      <continue-on-wrong-answer>y</continue-on-wrong-answer>
+      <buttons>
+        <button>
+          <label>Ende</label>
+          <next>end</next>
+        </button>
+      </buttons>
     </page>
-    
-    <page pageId="dptools-age-plugin-fido2-hmac-OK">
+
+    <page>
+      <id>dptools-age-plugin-fido2-hmac-OK</id>
       <content>
         ## Alle Voraussetzungen für 'Solokey' erfüllt
 
@@ -235,18 +275,23 @@
         ```
       </content>
       <question>Bist Du bereit für die erste Schlüsselerzeugung?</question>
-      <answers>
-        <button text="Ja" next="mit-separate-identity"></button>
-        <button text="Nein" show-hint="y"></button>
-      </answers>
-      <continue-on-wrong-answer>n</continue-on-wrong-answer>
-      <continue-on-correct-answer>y</continue-on-correct-answer>
+      <buttons>
+        <button>
+          <label>Ja</label>
+          <next>mit-separate-identity</next>
+        </button>
+        <button>
+          <label>Nein</label>
+          <show-hint>true</show-hint>
+        </button>
+      </buttons>
       <hints>
         <hint>Mach einfach weiter, wenn Du Dich gesammelt hast!</hint>
       </hints>
     </page>
 
-    <page pageId="mit-separate-identity">
+    <page>
+      <id>mit-separate-identity</id>
       <content>
         ## Solokey-Schlüssel erzeugen mit "separate identity"
 
@@ -278,22 +323,25 @@
         ```
 
         Hier die Fragen/Aktionsaufforderungen:
-        - `Please insert your token now...` -> Solokey anschliessen
-        - `Please enter your PIN:` -> PIN eintippen - darf nicht angezeigt werden
-        - `Please touch your token...` -> Solokey drücken
+        - `Please insert your token now...` -&gt; Solokey anschliessen
+        - `Please enter your PIN:` -&gt; PIN eintippen - darf nicht angezeigt werden
+        - `Please touch your token...` -&gt; Solokey drücken
         - `Do you want to require a PIN for decryption? (press [1] for "yes" or [2] for "no")`
-          -> 1 (ja)
+          -&gt; 1 (ja)
         - `Are you fine with having a separate identity (better privacy)? (press [1] for "yes" or [2] for "no")`
-          -> 1 (ja)
-        - `Please touch your token...` -> Solokey drücken
+          -&gt; 1 (ja)
+        - `Please touch your token...` -&gt; Solokey drücken
       </content>
       <question>Wie sieht das Terminal komplett mit allen Ausgaben bei Dir aus?</question>
-      <answers type="multiline" rows=5></answers>
-      <continue-on-wrong-answer>y</continue-on-wrong-answer>
-      <hints></hints>
+      <input>
+        <type>multiline</type>
+        <rows>5</rows>
+      </input>
+      <continue-on-wrong-answer>true</continue-on-wrong-answer>
     </page>
 
-    <page pageId="ohne-separate-identity">
+    <page>
+      <id>ohne-separate-identity</id>
       <content>
         ## Solokey-Schlüssel erzeugen ohne "separate identity"
 
@@ -307,22 +355,25 @@
         ```
 
         Hier die Fragen/Aktionsaufforderungen:
-        - `Please insert your token now...` -> Solokey anschliessen
-        - `Please enter your PIN:` -> PIN eintippen - darf nicht angezeigt werden
-        - `Please touch your token...` -> Solokey drücken
+        - `Please insert your token now...` -&gt; Solokey anschliessen
+        - `Please enter your PIN:` -&gt; PIN eintippen - darf nicht angezeigt werden
+        - `Please touch your token...` -&gt; Solokey drücken
         - `Do you want to require a PIN for decryption? (press [1] for "yes" or [2] for "no")`
-          -> 1 (ja)
+          -&gt; 1 (ja)
         - `Are you fine with having a separate identity (better privacy)? (press [1] for "yes" or [2] for "no")`
-          -> 2 (nein)
-        - `Please touch your token...` -> Solokey drücken
+          -&gt; 2 (nein)
+        - `Please touch your token...` -&gt; Solokey drücken
       </content>
       <question>Wie sieht das Terminal komplett mit allen Ausgaben bei Dir aus?</question>
-      <answers type="multiline" rows=5></answers>
-      <continue-on-wrong-answer>y</continue-on-wrong-answer>
-      <hints></hints>
+      <input>
+        <type>multiline</type>
+        <rows>5</rows>
+      </input>
+      <continue-on-wrong-answer>true</continue-on-wrong-answer>
     </page>
 
-    <page pageId="ende">
+    <page>
+      <id>ende</id>
       <content>
         ## Ende
 
@@ -339,11 +390,11 @@
 
         Danke für Deine Mitarbeit!
       </content>
-      <answers>
-        <button text="Zusammenfassung"></button>
-      </answers>
-      <continue-on-wrong-answer>y</continue-on-wrong-answer>
-      <hints></hints>
+      <buttons>
+        <button>
+          <label>Zusammenfassung</label>
+        </button>
+      </buttons>
     </page>
   </quiz>
 

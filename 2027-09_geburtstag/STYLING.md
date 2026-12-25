@@ -54,7 +54,7 @@ Für das **Weihnachtsthema „Lillys Weihnachtsrätsel“** werden ebenfalls nur
 
 Zum Zurückwechseln werden `-dp` beziehungsweise `-weihnacht` in beiden Dateinamen wieder entfernt. Wenn mehrere Varianten gleichzeitig bereitgestellt werden sollen, wird die HTML-Datei kopiert und in jeder Kopie eines der Themes referenziert. Beim Ausliefern des DP-Themes müssen `quiz-styling-dp.css`, `quiz-styling-dp.js` und `dp-logo.svg`, beim Weihnachtsthema `quiz-styling-weihnacht.css`, `quiz-styling-weihnacht.js` und `katze-geschenk.jpg` zusammen mit der HTML-Datei kopiert werden.
 
-Die Dateien `quiz.html`, `quiz-document.html`, `quiz-javascript.html` und `index-kombiniert.html` verwenden derzeit das Weihnachtsthema.
+Die Dateien `quiz.html`, `quiz-document.html`, `quiz-javascript.html` und `index-kombiniert.html` verwenden derzeit das Weihnachtsthema; `encrypt-pq-solokey.html` verwendet das DP-Theme.
 
 ## Kopfzeile
 

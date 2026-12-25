@@ -1,5 +1,5 @@
 // DP-Theme: Individuelle Angaben für Kopf- und Fußzeile.
-// Diese Datei anstelle von quiz-styling.js einbinden.
+// Diese Datei anstelle von quiz-styling.js oder quiz-styling-weihnacht.js einbinden.
 window.quizStyling = {
   logo: {
     src: "dp-logo.svg",
