@@ -89,6 +89,6 @@ Leere Texte (`""`) blenden die jeweilige Angabe aus. Wenn Logo und Spruch leer s
 
 ## Farben und Abstände
 
-Die CSS-Variablen am Anfang von `quiz-styling.css` beziehungsweise `quiz-styling-dp.css` steuern unter anderem Primärfarbe, Hintergrund, Text und Rahmen. Weitere CSS-Regeln können ebenfalls in der jeweiligen Datei ergänzt werden. Da das Theme nach `quiz-basis.css` eingebunden wird, überschreibt es gleich spezifische Basisregeln.
+Die CSS-Variablen am Anfang von `quiz-styling.css`, `quiz-styling-dp.css` beziehungsweise `quiz-styling-weihnacht.css` steuern unter anderem Primärfarbe, Hintergrund, Text und Rahmen. Weitere CSS-Regeln können ebenfalls in der jeweiligen Datei ergänzt werden. Da das Theme nach `quiz-basis.css` eingebunden wird, überschreibt es gleich spezifische Basisregeln.
 
 Die Standarddateien sind bereits in `quiz.html`, `quiz-document.html`, `quiz-javascript.html` und `index-kombiniert.html` eingebunden. Das jeweils gewählte Styling-Skript muss vor `quiz-basis.js` geladen werden.
