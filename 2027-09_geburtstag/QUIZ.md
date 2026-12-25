@@ -20,6 +20,10 @@ Es gibt keinen Legacy-Modus mehr: die unten gezeigte Struktur ist die kanonische
 - **Eindeutige Begriffe:** `id` (Quiz/Seite), `label` (Button/Option),
   `input` (Eingabe-UI), `rules` (Auswertung), `buttons` (Navigationsaktionen),
   `hints` (Hilfen).
+- **Dokument-Element für die Eingabe:** `<input-field>` statt `<input>`, weil
+  `<input>` in HTML ein Void-Element ist und keine Kindelemente (`<type>`,
+  `<rows>`, `<options>` …) enthalten darf. In der JavaScript-Variante bleibt
+  der Feldname `input`.
 
 ## Quiz-Ebene
 
@@ -75,13 +79,14 @@ Abschlussseite zeigt dann „✅ Das Quiz ist abgeschlossen." ohne Sende-Status.
   <show-hint-button>false</show-hint-button>          <!-- optional -->
   <hint-button-text>💡 Hilfe anzeigen</hint-button-text> <!-- optional -->
 
-  <!-- genau EIN Interaktions-Block: <input> ODER <buttons> -->
+  <!-- genau EIN Interaktions-Block: <input-field> ODER <buttons> -->
   <!-- optional <rules> (für text/multiline/select/scale) -->
   <!-- optional <hints> -->
 </page>
 ```
 
-- `continue-on-wrong-answer="true"`: weiter auch bei falscher/leerer Antwort.
+- `<continue-on-wrong-answer>true</continue-on-wrong-answer>`: weiter auch bei
+  falscher/leerer Antwort.
 - `continue-on-correct-answer="true"`: nach richtiger Antwort sofort weiter
   (ohne Erfolgsbox); sonst bleibt die Seite stehen und zeigt die Erfolgsbox.
 - `show-hint-button`: `true` blendet den Hilfebutton dauerhaft ein; ohne Angabe
@@ -92,9 +97,9 @@ Abschlussseite zeigt dann „✅ Das Quiz ist abgeschlossen." ohne Sende-Status.
 ### Text (einzeilig, Standard)
 
 ```xml
-<input>
+<input-field>
   <type>text</type>
-</input>
+</input-field>
 <rules>
   <rule>
     <match>fett</match>
@@ -106,10 +111,10 @@ Abschlussseite zeigt dann „✅ Das Quiz ist abgeschlossen." ohne Sende-Status.
 ### Mehrzeiliger Text
 
 ```xml
-<input>
+<input-field>
   <type>multiline</type>
   <rows>5</rows>
-</input>
+</input-field>
 ```
 
 (Ohne `<rules>` ist die Eingabe frei und wird beim Weitergehen gespeichert.)
@@ -120,7 +125,7 @@ Optionen sind Anzeige; `next` beziehungsweise `finish` sitzt an der Option
 (keine Duplikate). Für Sonderfälle können zusätzlich `<rules>` verwendet werden.
 
 ```xml
-<input>
+<input-field>
   <type>select</type>
   <options>
     <option>
@@ -132,13 +137,13 @@ Optionen sind Anzeige; `next` beziehungsweise `finish` sitzt an der Option
       <next>station-4</next>
     </option>
   </options>
-</input>
+</input-field>
 ```
 
 ### Skala
 
 ```xml
-<input>
+<input-field>
   <type>scale</type>
   <minimum>0</minimum>
   <maximum>100</maximum>
@@ -146,7 +151,7 @@ Optionen sind Anzeige; `next` beziehungsweise `finish` sitzt an der Option
   <step>1</step>
   <minimum-label>überhaupt nicht</minimum-label>
   <maximum-label>toll, es gibt nix besseres</maximum-label>
-</input>
+</input-field>
 <rules>
   <rule>
     <match>50</match>

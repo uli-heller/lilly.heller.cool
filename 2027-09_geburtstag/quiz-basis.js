@@ -91,7 +91,7 @@
     const pages = Array.from(quizElement.children)
       .filter(child => child.localName === "page")
       .map(page => {
-        const inputElement = directChild(page, "input");
+        const inputElement = directChild(page, "input-field");
         const rulesElement = directChild(page, "rules");
         const buttonsElement = directChild(page, "buttons");
         const hintsElement = directChild(page, "hints");

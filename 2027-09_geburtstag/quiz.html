@@ -68,9 +68,9 @@
       </content>
       <question>Welches Wort wird im Text oben fett dargestellt?</question>
       <success-message>✅ Genau! „fett“ ist der gesuchte Begriff.</success-message>
-      <input>
+      <input-field>
         <type>text</type>
-      </input>
+      </input-field>
       <rules>
         <rule>
           <match>fett</match>
@@ -92,9 +92,9 @@
         Hier geht es **sofort weiter**, egal was eingegeben wird.
       </content>
       <question>Was ergibt 5 + 3 × 2?</question>
-      <input>
+      <input-field>
         <type>text</type>
-      </input>
+      </input-field>
       <rules>
         <rule>
           <match>11</match>
@@ -114,10 +114,10 @@
         Die sichtbare Höhe des Eingabefelds wird über <code>rows</code> festgelegt.
       </content>
       <question>Was nimmst du aus diesem Quiz mit?</question>
-      <input>
+      <input-field>
         <type>multiline</type>
         <rows>5</rows>
-      </input>
+      </input-field>
       <continue-on-wrong-answer>true</continue-on-wrong-answer>
     </page>
 
@@ -128,7 +128,7 @@
         Wähle eine der vorgegebenen Antworten aus.
       </content>
       <question>Was ist dein Lieblingsobst?</question>
-      <input>
+      <input-field>
         <type>select</type>
         <options>
           <option>
@@ -144,7 +144,7 @@
             <next>station-4</next>
           </option>
         </options>
-      </input>
+      </input-field>
       <continue-on-wrong-answer>true</continue-on-wrong-answer>
     </page>
 
@@ -155,7 +155,7 @@
         Bewege den Schieberegler auf den Wert, der am besten passt.
       </content>
       <question>Wie gut gefallen dir Tulpen?</question>
-      <input>
+      <input-field>
         <type>scale</type>
         <minimum>0</minimum>
         <maximum>100</maximum>
@@ -163,7 +163,7 @@
         <step>1</step>
         <minimum-label>überhaupt nicht</minimum-label>
         <maximum-label>toll, es gibt nix besseres</maximum-label>
-      </input>
+      </input-field>
       <rules>
         <rule>
           <match>50</match>
@@ -181,9 +181,9 @@
       </content>
       <question>Wie heißt die Hauptstadt von Deutschland?</question>
       <success-message>✅ Berlin – damit hast du das Quiz abgeschlossen!</success-message>
-      <input>
+      <input-field>
         <type>text</type>
-      </input>
+      </input-field>
       <rules>
         <rule>
           <match>Berlin</match>
