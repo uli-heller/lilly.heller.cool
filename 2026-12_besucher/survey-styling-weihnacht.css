@@ -68,6 +68,36 @@ body {
   text-align: right;
 }
 
+/* Kompakte Listen ohne Leerzeilen zwischen den Listenpunkten */
+.survey-card ul,
+.survey-card ol,
+main ul,
+main ol {
+  margin: 0.35rem 0 0.75rem;
+  padding-left: 1.4rem;
+}
+
+.survey-card li,
+main li {
+  margin: 0 0 0.25rem 0;
+  padding: 0;
+  line-height: 1.4;
+}
+
+.survey-card li p,
+main li p {
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline;
+}
+
+.survey-card li > br:last-child,
+main li > br:last-child,
+.survey-card ul > br,
+main ul > br {
+  display: none;
+}
+
 .survey-footer {
   margin-top: 2rem;
   padding-top: 1.25rem;

@@ -460,7 +460,9 @@
       .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
       .replace(/\*(.*?)\*/g, '<em>$1</em>')
       .replace(/^\s*[-*] (.*$)/gim, '<li>$1</li>')
-      .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+      .replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>')
+      // Keine <br> zwischen Listenpunkten (sonst entstehen Leerzeilen zwischen den Bullets).
+      .replace(/(<\/li>)\s*\n\s*(?=<li>|<\/ul>)/g, "$1");
 
     // 5. Inline-Code-Marker durch echte HTML ersetzen
     html = html.replace(/@@SURVEY_INLINE_CODE_(\d+)@@/g, (match, idx) => inlineCodes[Number(idx)]);
@@ -470,7 +472,13 @@
       const trimmed = block.trim();
       const marker = trimmed.match(/^@@SURVEY_CODE_BLOCK_(\d+)@@$/);
       if (marker) return codeBlocks[Number(marker[1])];
-      return trimmed.startsWith('<') ? trimmed : `<p>${trimmed.replace(/\n/g, '<br>')}</p>`;
+      if (trimmed.startsWith('<')) return trimmed;
+      // Listen nicht in <p> verschachteln; ein Umbruch vor <ul> entfällt (CSS regelt den Abstand).
+      const [lead, ...listAndRest] = trimmed.split(/(?=<ul>)/);
+      const leadHtml = lead.replace(/\n/g, '<br>').replace(/<br>\s*$/, "").trim();
+      return [leadHtml ? `<p>${leadHtml}</p>` : "", ...listAndRest.map(part => part.trim())]
+        .filter(Boolean)
+        .join('\n');
     }).join('\n');
   }
 
