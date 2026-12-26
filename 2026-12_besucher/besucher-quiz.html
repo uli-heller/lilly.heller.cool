@@ -1,22 +1,9 @@
 <!DOCTYPE html>
 <html lang="de">
-
-  <!--
-      Mama:  27
-      Lilly: 42
-      Mama:  93
-      Lilly: 65
-      Lilly: 66
-      Mama:  1
-      Lilly: 99
-      Mama:  98
-      Lilly: 5
-      Lilly: 55
-    -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Survey-Beispiel: Dokument</title>
+  <title>Gäste-Quiz</title>
   <link rel="stylesheet" href="survey-basis.css">
   <link rel="stylesheet" href="survey-styling-weihnacht.css">
 </head>
@@ -24,7 +11,7 @@
 <body>
   <!-- Variante 2: Dasselbe Survey wird als Dokument definiert. -->
   <survey>
-    <id>Lilly-Survey</id>
+    <id>gaeste-quiz</id>
     <user-id>anonymous</user-id>
     <login-button-text>Starten</login-button-text>
     <post-url></post-url>
@@ -36,17 +23,19 @@
     <page>
       <id>start</id>
       <content>
-        ## Einfach nett
+        ## Gäste-Quiz
 
-        Liebe Lilly, schon wieder ist ein Jahr herum
-        und wir können uns freuen, dass wir Weihnachten
-        gemeinsam feiern können.
+        Liebe Gäste,
 
-        Wie üblich wird es für Dich anstrengend!
-        Wie unüblich sieht es diesmal ein wenig anders aus.
+	schön, dass es auch dieses Jahr wieder geklappt hat und
+	ihr unserer Einladung gefolgt seid. Wir freuen uns und
+	wünschen euch schöne Rest-Weihnachten.
 
-        Ich hoffe, es funktioniert!
-        
+	"Heuer" gibt's eine Neuerung: Ohne Fleiß kein Preis!
+
+	Deshalb haben wir uns das Gäste-Quiz ausgedacht.
+	Manchmal ist's garnicht so einfach.
+	Ich hoffe, ihr macht alle mit!
       </content>
       <question>Soll das Rätsel beginnen?</question>
       <buttons>
@@ -60,7 +49,7 @@
         </button>
       </buttons>
       <hints>
-        <hint>Ohne Fleiß kein Preis!</hint>
+        <hint>Schade!</hint>
       </hints>
     </page>
 
@@ -70,7 +59,7 @@
         ## Ein leichter Start
 
         Zum Aufwärmen erstmal eine hoffentlich leichte Frage.
-        Ich hoffe, Du kannst sie ohne Siri lösen!
+        Ich hoffe, Ihr könnt sie ohne Siri/Gemini lösen!
 
       </content>
       <question>In welcher Stadt befinden wir uns?</question>
