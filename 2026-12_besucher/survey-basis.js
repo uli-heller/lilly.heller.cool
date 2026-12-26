@@ -126,7 +126,7 @@
           hints: hintsElement
             ? Array.from(hintsElement.children)
               .filter(child => child.localName === "hint")
-              .map(hint => hint.textContent.trim())
+              .map(normalizedContent)
               .filter(Boolean)
             : []
         };
