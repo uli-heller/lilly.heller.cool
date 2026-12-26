@@ -476,11 +476,11 @@
       <rules>
         <rule>
           <match>ente</match>
-          <next>hund</next>
+          <next>rathaus</next>
         </rule>
         <rule>
           <match>erpel</match>
-          <next>hund</next>
+          <next>rathaus</next>
         </rule>
       </rules>
       <continue-on-wrong-answer>false</continue-on-wrong-answer>
@@ -490,7 +490,6 @@
       </hints>
     </page>
 
- 
     <page>
       <id>rathaus</id>
       <show-hint-button>true</show-hint-button>
@@ -505,10 +504,49 @@
 	![Rathaus](rathaus.jpg)
 
 	Aktuell sieht das Rathaus etwas anders aus.
-	Wenn man **genau von Süden** aus den Rathausturm blickt,
+	Wenn man **genau von Süden** aus auf den Rathausturm blickt,
 	dann sieht man ganz oben etwas.
       </content>
       <question>Was sieht man von Süden aus ganz oben auf dem Rathausturm?</question>
+      <success-message>✅ Stimmt! Sieht man auch von jeder anderen Richtung!</success-message>
+      <input-field>
+        <type>text</type>
+      </input-field>
+      <rules>
+        <rule>
+          <match>weihnachtsbaum</match>
+          <next>see</next>
+        </rule>
+        <rule>
+          <match>christbaum</match>
+          <next>see</next>
+        </rule>
+      </rules>
+      <continue-on-wrong-answer>false</continue-on-wrong-answer>
+      <!--
+      <hints>
+        <hint>Treppen hinten links hoch!</hint>
+        <hint>Um's Gebäude rum!</hint>
+      </hints>
+      -->
+    </page>
+
+    <page>
+      <id>see</id>
+      <show-hint-button>true</show-hint-button>
+      <hint-button-text>💡 Hilfe anzeigen</hint-button-text>
+      <content>
+        ## See im Salamanderpark
+
+	Ganz in der Nähe gibt es den großen See im Salamanderpark:
+	
+	![See](see.png)
+
+	Wenn ihr auf den See zugeht, dann sitzt links vom See
+	eine "Gestalt". Sie sitzt dort schon sehr lange und es
+	ist kalt!
+      </content>
+      <question>Welche Gestalt sitzt am See?</question>
       <success-message>✅ Stimmt! Sieht man auch von jeder anderen Richtung!</success-message>
       <input-field>
         <type>text</type>
