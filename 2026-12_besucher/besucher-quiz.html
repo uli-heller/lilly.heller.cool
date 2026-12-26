@@ -553,12 +553,47 @@
       </input-field>
       <rules>
         <rule>
-          <match>weihnachtsbaum</match>
-          <next>see</next>
+          <match>lurchi</match>
+          <next>partner</next>
         </rule>
+      </rules>
+      <continue-on-wrong-answer>false</continue-on-wrong-answer>
+      <!--
+      <hints>
+        <hint>Treppen hinten links hoch!</hint>
+        <hint>Um's Gebäude rum!</hint>
+      </hints>
+      -->
+    </page>
+
+    <page>
+      <id>partner</id>
+      <show-hint-button>true</show-hint-button>
+      <hint-button-text>💡 Hilfe anzeigen</hint-button-text>
+      <content>
+        ## Durch den Park...
+
+	So langsam nähert ihr euch dem fernsten Punkt.
+	Wenn ihr Lust habt, könnt ihr noch einen "Schlenker"
+	machen und die Tochter eines Gastes bei der Arbeit
+	besuchen. Wahrscheinlich langt's euch aber so langsam.
+
+	Am besten geht's jetzt weiter durch den Park:
+
+	![Weg zum Partner-Schild](weg-zum-partner.png)
+
+	Bei dem Zielpunkt gibt es ein Schild mit den Partnerstädten
+	von Kornwestheim.	
+      </content>
+      <question>Welchen Namen hat die unterste Partnerstadt?</question>
+      <success-message>✅ Stimmt! Sieht man auch von jeder anderen Richtung!</success-message>
+      <input-field>
+        <type>text</type>
+      </input-field>
+      <rules>
         <rule>
-          <match>christbaum</match>
-          <next>see</next>
+          <match>kimry</match>
+          <next>partner</next>
         </rule>
       </rules>
       <continue-on-wrong-answer>false</continue-on-wrong-answer>
