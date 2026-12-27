@@ -1,0 +1,149 @@
+/*
+ * Weihnachtsthema „Lillys Weihnachtsrätsel“.
+ * Diese Datei anstelle von survey-styling.css oder survey-styling-dp.css nach survey-basis.css einbinden.
+ */
+:root {
+  --primary: #a61c1c;
+  --primary-hover: #861414;
+  --bg: #fdf8f2;
+  --card-bg: #ffffff;
+  --text: #2b1d1d;
+  --muted: #7a5c5c;
+  --border: #ead9d0;
+  --christmas-green: #1b5e3a;
+  --christmas-gold: #c8a032;
+}
+
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(circle at 10% 0%, rgba(200, 160, 50, 0.12), transparent 40%),
+    radial-gradient(circle at 90% 0%, rgba(27, 94, 58, 0.08), transparent 35%);
+}
+
+.survey-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 2px solid var(--christmas-gold);
+}
+
+.survey-brand {
+  flex: 0 1 auto;
+}
+
+/* Etwa die Höhe des bisherigen Fragezeichens im logo.svg (60 px), im Seitenverhältnis 4:3. */
+.survey-logo {
+  display: block;
+  flex: 0 0 auto;
+  width: 80px;
+  height: 60px;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(166, 28, 28, 0.18);
+}
+
+.survey-title {
+  margin: 0;
+  color: var(--primary);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.25rem, 3vw, 1.6rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.survey-slogan {
+  max-width: 55%;
+  margin: 0 0 0 auto;
+  color: var(--christmas-green);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: right;
+}
+
+/* Kompakte Listen ohne Leerzeilen zwischen den Listenpunkten */
+.survey-card ul,
+.survey-card ol,
+main ul,
+main ol {
+  margin: 0.35rem 0 0.75rem;
+  padding-left: 1.4rem;
+}
+
+.survey-card li,
+main li {
+  margin: 0 0 0.25rem 0;
+  padding: 0;
+  line-height: 1.4;
+}
+
+.survey-card li p,
+main li p {
+  margin: 0 !important;
+  padding: 0 !important;
+  display: inline;
+}
+
+.survey-card li > br:last-child,
+main li > br:last-child,
+.survey-card ul > br,
+main ul > br {
+  display: none;
+}
+
+.survey-footer {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.survey-footer-meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.5rem;
+}
+
+.survey-footer p {
+  margin: 0;
+}
+
+.survey-footer .survey-confidentiality {
+  margin-top: 0.5rem;
+  font-weight: 600;
+}
+
+@media (max-width: 520px) {
+  .survey-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .survey-slogan {
+    margin-left: 0;
+    max-width: 100%;
+    text-align: left;
+  }
+
+  .survey-footer-meta {
+    flex-direction: column;
+  }
+}
+
+@media print {
+  .survey-header,
+  .survey-footer {
+    break-inside: avoid;
+  }
+}

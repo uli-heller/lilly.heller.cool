@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PQ-sichere Verschlüsselung mit Solokey</title>
+  <link rel="stylesheet" href="survey-basis.css">
+  <link rel="stylesheet" href="survey-styling-dp.css">
+</head>
+
+<body>
+  <!-- Dokument-Variante: Das Survey wird als Dokument definiert. -->
+  <survey>
+    <id>pq-solokey</id>
+    <login-button-text>Starten</login-button-text>
+    <post-url>https://surveys.heller.cool/api/ergebnisse</post-url>
+    <post-enabled>true</post-enabled>
+    <post-each-answer>true</post-each-answer>
+    <post-format>both</post-format>
+    <show-final-document>true</show-final-document>
+
+    <page>
+      <id>start</id>
+      <content>
+        ## PQ- und KI-sichere Verschlüsselung mit Solokey
+
+        Aktuell gibt es Anzeichen, dass viele bislang verwendete
+        Verschlüsselungsverfahren nicht mehr dauerhaft sicher sind.
+        Damit unsere Geheimnisse sicher sind, müssen wir
+        Gegenmaßnahmen ergreifen. Diese Umfrage ist eine Vorbereitung
+        dafür.
+
+        Zur Abarbeitung brauchst Du zwingend Deinen Solokey samt PIN
+        und Inventarnummer. Der Solokey muß eingesteckt sein!
+        Andere FIDO-Keys (bspw. Yubikey) dürfen nicht angeschlossen sein!
+      </content>
+      <question>Voraussetzungen erfüllt?</question>
+      <buttons>
+        <button>
+          <label>Ja</label>
+          <next>inventarnummer</next>
+        </button>
+        <button>
+          <label>Nein</label>
+          <show-hint>true</show-hint>
+        </button>
+      </buttons>
+      <hints>
+        <hint>Wenn die Voraussetzungen nicht erfüllt sind, dann bitte ABBRECHEN!</hint>
+        <hint>Auf Wiedersehen!</hint>
+      </hints>
+    </page>
+
+    <page>
+      <id>inventarnummer</id>
+      <content>
+        ## Inventarnummer vom Solokey
+
+        Für die Aktivierung der neuen Solokey-Verschlüsselung
+        wird die Inventarnummer Deines Solokeys benötigt.
+
+        Beispiel einer Inventarnummer: DP-0102
+      </content>
+      <question>Welche Inventarnummer hat Dein Solokey?</question>
+      <input-field>
+        <type>text</type>
+      </input-field>
+      <rules>
+        <rule>
+          <match>DP-[0-9]{4}</match>
+          <regex>true</regex>
+          <next>system-info</next>
+        </rule>
+      </rules>
+      <continue-on-correct-answer>true</continue-on-correct-answer>
+      <hints>
+        <hint>Beispiel einer Inventarnummer: DP-0102</hint>
+      </hints>
+    </page>
+
+    <page>
+      <id>system-info</id>
+      <content>
+        ## Systeminformationen abfragen
+
+        Zunächst müssen wir festhalten, wie Dein Rechner aktuell
+        konfiguriert ist. Führe dazu diese Kommandos auf der Kommandozeile
+        aus:
+
+        ```
+        sleep 2; echo -e "\nAusgabe - $(date +%Y%m%d%H%M%S):";
+        dpkg-query --showformat='dptools:${Version}\n' --show dptools
+        dpkg-query --showformat='dptools-age-plugin-fido2-hmac:${Version}\n' --show dptools-age-plugin-fido2-hmac
+        lsusb|grep -iE "solo|yubi"
+        ```
+
+        Kopiere die Kommandos und Ausgaben in untenstehendes Eingabefeld!
+      </content>
+      <question>Wie sehen die eingegeben Kommandos und Ausgaben aus?</question>
+      <input-field>
+        <type>multiline</type>
+        <rows>5</rows>
+      </input-field>
+      <continue-on-wrong-answer>true</continue-on-wrong-answer>
+      <hints>
+        <hint>Kommandozeile kannst Du öffnen mit Ctrl-Alt-t (oder Strg-Alt-t)</hint>
+        <hint>Am besten kopierst Du alle Befehle in die Kommandozeile!</hint>
+        <hint>Gerne alle zusammen und nicht einzeln - geht schneller!</hint>
+        <hint>Gleiches gilt für die Ergebnisse - einfach kompletten Inhalt kopieren und oben einfügen!</hint>
+      </hints>
+    </page>
+
+    <page>
+      <id>validierung-dptools</id>
+      <content>
+        ## Validierung "dptools"
+
+        Damit die neue Verschlüsselung klappt, brauchst Du eine hinreichend
+        neue Version von dptools.
+
+        Führe dieses Kommando aus:
+
+        ```
+        checkVersion () {
+          dpkg --compare-versions "$(echo "$1"|tr "-" "~")" ge  "$(echo "$2"|tr "-" "~")"
+        }
+        sleep 2; echo -e "\nAusgabe - $(date +%Y%m%d%H%M%S):"
+        checkVersion "$(dpkg-query --showformat='${Version}' --show dptools|cut -d ":" -f 2-)" 1.47-pre-36-03dp~generic1\
+          && echo "dptools OK" || echo "dptools KO"
+        ```
+      </content>
+      <question>Wie sieht die Ausgabe aus?</question>
+      <input-field>
+        <type>text</type>
+      </input-field>
+      <rules>
+        <rule>
+          <match>dptools OK</match>
+          <next>dptools-OK</next>
+        </rule>
+        <rule>
+          <match>dptools KO</match>
+          <next>dptools-KO</next>
+        </rule>
+      </rules>
+      <continue-on-correct-answer>true</continue-on-correct-answer>
+      <hints>
+        <hint>Ungewöhnlich!</hint>
+        <hint>Eigentlich kann's nur 'dptools OK' oder 'dptools KO' sein!</hint>
+      </hints>
+    </page>
+
+    <page>
+      <id>dptools-KO</id>
+      <content>
+        ## Obsolete Version von "dptools"
+
+        Leider hast Du eine unbrauchbare Version von
+        "dptools" auf Deinem Rechner. Du hast
+        diese Möglichkeiten:
+
+        - Spiele manuell eine geeignete Version ein!
+          (Idealerweise weißt Du, wie das geht! Nimm die neueste "pre"-Version!)
+        - Warte, bis eine geeignete Version eingespielt wird!
+          (Kann ein paar Tage/Wochen dauern)
+        - Frag bei mailto:uli.heller@daemons-point.com um Hilfe!
+          (Schicke die Markdown-Zusammenfassung mit!)
+
+        Beginne nach Korrektur von vorne!
+      </content>
+      <question>Schade!</question>
+      <buttons>
+        <button>
+          <label>Ende</label>
+          <finish>true</finish>
+        </button>
+      </buttons>
+    </page>
+
+    <page>
+      <id>dptools-OK</id>
+      <content>
+        ## Validierung "dptools-age-plugin-fido2-hmac"
+
+        Damit die neue Verschlüsselung klappt, brauchst Du eine hinreichend
+        neue Version von dptools-age-plugin-fido2-hmac.
+
+        Führe dieses Kommando aus:
+
+        ```
+        checkVersion () {
+          dpkg --compare-versions "$(echo "$1"|tr "-" "~")" ge  "$(echo "$2"|tr "-" "~")"
+        }
+        sleep 2; echo -e "\nAusgabe - $(date +%Y%m%d%H%M%S):"
+        checkVersion "$(dpkg-query --showformat='${Version}' --show dptools-age-plugin-fido2-hmac|cut -d ":" -f 2-)" 0.6.0.1~06dp~generic1~20261215\
+          && echo "dptools-age-plugin-fido2-hmac OK" || echo "dptools-age-plugin-fido2-hmac KO"
+        ```
+      </content>
+      <question>Wie sieht die Ausgabe aus?</question>
+      <input-field>
+        <type>text</type>
+      </input-field>
+      <rules>
+        <rule>
+          <match>dptools-age-plugin-fido2-hmac OK</match>
+          <next>dptools-age-plugin-fido2-hmac-OK</next>
+        </rule>
+        <rule>
+          <match>dptools-age-plugin-fido2-hmac KO</match>
+          <next>dptools-age-plugin-fido2-hmac-KO</next>
+        </rule>
+      </rules>
+      <continue-on-correct-answer>true</continue-on-correct-answer>
+      <hints>
+        <hint>Ungewöhnlich!</hint>
+        <hint>Eigentlich kann's nur 'dptools-age-plugin-fido2-hmac OK' oder 'dptools-age-plugin-fido2-hmac KO' sein!</hint>
+      </hints>
+    </page>
+
+    <page>
+      <id>dptools-age-plugin-fido2-hmac-KO</id>
+      <content>
+        ## Obsolete Version von "dptools-age-plugin-fido2-hmacs"
+
+        Leider hast Du eine unbrauchbare Version von
+        "dptools-age-plugin-fido2-hmacs" auf Deinem Rechner. Du hast
+        diese Möglichkeiten:
+
+        - Spiele manuell eine geeignete Version ein!
+          (Idealerweise weißt Du, wie das geht! Nimm die neueste Version!)
+        - Warte, bis eine geeignete Version eingespielt wird!
+          (Kann ein paar Tage/Wochen dauern)
+        - Frag bei mailto:uli.heller@daemons-point.com um Hilfe!
+          (Schicke die Markdown-Zusammenfassung mit!)
+
+        Beginne nach Korrektur von vorne!
+      </content>
+      <question>Schade!</question>
+      <buttons>
+        <button>
+          <label>Ende</label>
+          <finish>true</finish>
+        </button>
+      </buttons>
+    </page>
+
+    <page>
+      <id>dptools-age-plugin-fido2-hmac-OK</id>
+      <content>
+        ## Alle Voraussetzungen für 'Solokey' erfüllt
+
+        Du hast nun alle Voraussetzungen für die Initialisierung
+        der Verschlüsselung auf Basis von Deinem Solokey geprüft
+        und sie sind erfüllt.
+
+        Nachfolgend werden nun via Kommandozeilen-Aufruf
+        nacheinander zwei Solokey-Schlüssel erzeugt,
+        einmal mit "separate identity" und einmal ohne.
+        Du mußt nicht verstehen, was das genau bedeutet.
+
+        Bei mir sieht das dann beispielsweise so aus:
+
+        ```
+        $ age-plugin-fido2-jmac --generate
+        [*] Please insert your token now...
+        Please enter your PIN: (my-pin)
+        [*] Please touch your token...
+        Do you want to require a PIN for decryption? (press [1] for "yes" or [2] for "no") 1
+        Are you fine with having a separate identity (better privacy)? 1
+        (press [1] for "yes" or [2] for "no")
+        [*] Please touch your token...
+        # created: 2026-12-08T11:59:39+01:00
+        # public key (pq safe): age1pq19neynk7h0gymnn8gxzjlkegct223w5xz...
+        AGE-PLUGIN-FIDO2-HMAC-1QQPQRPQ5V9TE7E3PF9H963MMH5T52J2H3WTEXA8D...
+        ```
+      </content>
+      <question>Bist Du bereit für die erste Schlüsselerzeugung?</question>
+      <buttons>
+        <button>
+          <label>Ja</label>
+          <next>mit-separate-identity</next>
+        </button>
+        <button>
+          <label>Nein</label>
+          <show-hint>true</show-hint>
+        </button>
+      </buttons>
+      <hints>
+        <hint>Mach einfach weiter, wenn Du Dich gesammelt hast!</hint>
+      </hints>
+    </page>
+
+    <page>
+      <id>mit-separate-identity</id>
+      <content>
+        ## Solokey-Schlüssel erzeugen mit "separate identity"
+
+        Zur Erzeugung dieses Solokey-Schlüssels mußt Du ein Kommando
+        ausführen, welches Dir viele Fragen/Aktionsaufforderungen
+        stellt. Wichtig ist, dass Du die Fragen richtig beantwortest
+        und die Aktionen jeweils zeitnah ausführst!
+
+        Zur Groborientierung hier mein Kommandozeilenfenster nach der Erzeugung:
+
+        ```
+        $ age-plugin-fido2-jmac --generate
+        [*] Please insert your token now...
+        Please enter your PIN: (my-pin)
+        [*] Please touch your token...
+        Do you want to require a PIN for decryption? (press [1] for "yes" or [2] for "no") 1
+        Are you fine with having a separate identity (better privacy)? 1
+        (press [1] for "yes" or [2] for "no")
+        [*] Please touch your token...
+        # created: 2026-12-08T11:59:39+01:00
+        # public key (pq safe): age1pq19neynk7h0gymnn8gxzjlkegct223w5xz...
+        AGE-PLUGIN-FIDO2-HMAC-1QQPQRPQ5V9TE7E3PF9H963MMH5T52J2H3WTEXA8D...
+        ```
+
+        **Das auszuführende Kommando**:
+
+        ```
+        age-plugin-fido2-jmac --generate
+        ```
+
+        Hier die Fragen/Aktionsaufforderungen:
+        - `Please insert your token now...` -&gt; Solokey anschliessen
+        - `Please enter your PIN:` -&gt; PIN eintippen - darf nicht angezeigt werden
+        - `Please touch your token...` -&gt; Solokey drücken
+        - `Do you want to require a PIN for decryption? (press [1] for "yes" or [2] for "no")`
+          -&gt; 1 (ja)
+        - `Are you fine with having a separate identity (better privacy)? (press [1] for "yes" or [2] for "no")`
+          -&gt; 1 (ja)
+        - `Please touch your token...` -&gt; Solokey drücken
+      </content>
+      <question>Wie sieht das Terminal komplett mit allen Ausgaben bei Dir aus?</question>
+      <input-field>
+        <type>multiline</type>
+        <rows>5</rows>
+      </input-field>
+      <continue-on-wrong-answer>true</continue-on-wrong-answer>
+    </page>
+
+    <page>
+      <id>ohne-separate-identity</id>
+      <content>
+        ## Solokey-Schlüssel erzeugen ohne "separate identity"
+
+        Der zweite Schlüssel wird ähnlich dem ersten erzeugt.
+        Der Ablauf unterscheidet sich lediglich in einer Antwort!
+
+        **Das auszuführende Kommando**:
+
+        ```
+        age-plugin-fido2-jmac --generate
+        ```
+
+        Hier die Fragen/Aktionsaufforderungen:
+        - `Please insert your token now...` -&gt; Solokey anschliessen
+        - `Please enter your PIN:` -&gt; PIN eintippen - darf nicht angezeigt werden
+        - `Please touch your token...` -&gt; Solokey drücken
+        - `Do you want to require a PIN for decryption? (press [1] for "yes" or [2] for "no")`
+          -&gt; 1 (ja)
+        - `Are you fine with having a separate identity (better privacy)? (press [1] for "yes" or [2] for "no")`
+          -&gt; 2 (nein)
+        - `Please touch your token...` -&gt; Solokey drücken
+      </content>
+      <question>Wie sieht das Terminal komplett mit allen Ausgaben bei Dir aus?</question>
+      <input-field>
+        <type>multiline</type>
+        <rows>5</rows>
+      </input-field>
+      <continue-on-wrong-answer>true</continue-on-wrong-answer>
+    </page>
+
+    <page>
+      <id>ende</id>
+      <content>
+        ## Ende
+
+        Prima, Du hast die Schlüssel erfolgreich angelegt.
+        Schicke nun die Ausgaben der letzten beiden Kommandos
+        an mailto:uli.heller@daemons-point.com mit dem Hinweis,
+        dass die dort enthaltenen Schlüssel ab sofort für Deine
+        Solokey-Verschlüsselung verwendet werden sollen.
+        Nenne in der Mail auch die Inventarnummer Deines Solokeys.
+
+        "Irgendwann" wird Du eine Nachricht bekommen, dass
+        Deine Schlüssel nun hinterlegt sind mit der Aufforderung,
+        diese zu testen.
+
+        Danke für Deine Mitarbeit!
+      </content>
+      <buttons>
+        <button>
+          <label>Zusammenfassung</label>
+        </button>
+      </buttons>
+    </page>
+  </survey>
+
+  <!-- Darstellung und Logik sind für beide Definitionen identisch. -->
+  <script src="survey-styling-dp.js"></script>
+  <script src="survey-basis.js"></script>
+</body>
+
+</html>

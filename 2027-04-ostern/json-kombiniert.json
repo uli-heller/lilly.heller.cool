@@ -1,0 +1,45 @@
+{
+  "completedAt": "2026-12-02T08:52:14.120Z",
+  "results": [
+    {
+      "step": 1,
+      "question": "Welches Element bedeckt auf dem Bild den größten Teil des Bodens?",
+      "mustBeCorrect": true,
+      "finalAnswer": "Sand",
+      "correct": true,
+      "attemptCount": 3,
+      "inputLog": [
+        {
+          "input": "Wasser",
+          "correct": false,
+          "timestamp": "2026-12-02T08:51:40.005Z"
+        },
+        {
+          "input": "Erde",
+          "correct": false,
+          "timestamp": "2026-12-02T08:51:48.512Z"
+        },
+        {
+          "input": "Sand",
+          "correct": true,
+          "timestamp": "2026-12-02T08:51:55.890Z"
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "question": "Was ergibt 5 + 3 × 2?",
+      "mustBeCorrect": false,
+      "finalAnswer": "10",
+      "correct": false,
+      "attemptCount": 1,
+      "inputLog": [
+        {
+          "input": "10",
+          "correct": false,
+          "timestamp": "2026-12-02T08:52:10.300Z"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+qrencode -s 6 -l H -o qr-code.png "https://lilly.heller.cool/2026-12_besucher/besucher-quiz.html"
