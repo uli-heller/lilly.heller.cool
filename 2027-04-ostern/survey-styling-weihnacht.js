@@ -2,10 +2,10 @@
 // Diese Datei anstelle von survey-styling.js oder survey-styling-dp.js einbinden.
 window.surveyStyling = {
   logo: {
-    src: "santa.png",
-    alt: "Weihnachtsschlitten"
+    src: "weihnachts-katze.jpg",
+    alt: "Weihnachtskatze"
   },
-  title: "Gästerätsel",
+  title: "Lillys Weihnachtsrätsel",
   slogan: "Schönes Fest 2026",
 
   // Fester Erstellungszeitpunkt des Survey, nicht der Zeitpunkt des Seitenaufrufs.

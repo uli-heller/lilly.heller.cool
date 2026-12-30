@@ -285,6 +285,13 @@ button.secondary:hover {
   margin-top: 0.6rem;
 }
 
+/* Abstand beim Heranscrollen von Feedback, Hinweisen und Weiter-Button */
+.feedback,
+.hint-box,
+#next-btn {
+  scroll-margin-top: 1rem;
+}
+
 .status-box {
   padding: 1rem;
   border-radius: 8px;
@@ -398,6 +405,18 @@ button.secondary:hover {
 }
 
 @media (max-width: 520px) {
+  body {
+    padding: 1rem 0.75rem;
+  }
+
+  .survey-card {
+    padding: 1.25rem;
+  }
+
+  hr {
+    margin: 1.25rem 0;
+  }
+
   .final-document-metadata > div {
     grid-template-columns: 1fr;
     gap: 0;

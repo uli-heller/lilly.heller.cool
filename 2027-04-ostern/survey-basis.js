@@ -254,6 +254,8 @@
           <hr>
           <div>
             <h4 id="question-text"></h4>
+            <div id="feedback-box" class="feedback"></div>
+            <div id="hint-box" class="hint-box"></div>
             <form id="survey-form">
               <input type="text" id="answer-input" placeholder="Deine Antwort hier eingeben..." required autocomplete="off">
               <textarea id="answer-textarea" rows="4" placeholder="Deine Antwort hier eingeben..." style="display: none;" disabled></textarea>
@@ -274,8 +276,6 @@
                 <button type="button" id="reset-btn" class="secondary">Neu starten</button>
               </div>
             </form>
-            <div id="feedback-box" class="feedback"></div>
-            <div id="hint-box" class="hint-box"></div>
             <button id="next-btn" style="display: none; margin-top: 1.5rem; width: 100%;">Weiter zur nächsten Seite ➔</button>
           </div>
         </article>
@@ -532,6 +532,35 @@
   const progressStorageKey = `survey-progress-v2:${surveyConfig.id}`;
   el("login-submit").textContent = surveyConfig.loginButtonText;
 
+  const isTouchDevice = () => Boolean(window.matchMedia?.("(pointer: coarse)").matches);
+  const scrollBehavior = () =>
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
+  function scrollToTop() {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }
+
+  function focusWithoutScroll(element) {
+    // Auf Touch-Geräten kein Eingabefeld automatisch fokussieren: das öffnet
+    // die Tastatur und scrollt die neue Seite automatisch nach unten.
+    if (!element || isTouchDevice()) return;
+    element.focus({ preventScroll: true });
+  }
+
+  function revealMessages() {
+    const visible = [el("feedback-box"), el("hint-box"), el("next-btn")]
+      .filter(element => element.style.display !== "none");
+    if (!visible.length) return;
+    const first = visible[0];
+    const last = visible[visible.length - 1];
+    const fits = last.getBoundingClientRect().bottom - first.getBoundingClientRect().top
+      <= window.innerHeight - 32;
+    // Gemeinsam sichtbar, wenn es passt; sonst den Hinweis bzw. Weiter-Button priorisieren.
+    (fits ? first : last).scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+  }
+
   function getAnswerRules(data) {
     const rules = Array.isArray(data.rules) ? [...data.rules] : [];
     if (data.input?.type === "select") {
@@ -671,11 +700,12 @@
     }
   }
 
-  function showHints(hints) {
+  function showHints(hints, reveal = true) {
     el("hint-box").innerHTML = hints.map((hint, index) =>
       `<div class="hint-item"><strong>💡 Tipp ${index + 1}:</strong> ${hint}</div>`
     ).join("");
     el("hint-box").style.display = hints.length ? "block" : "none";
+    if (reveal && hints.length) revealMessages();
   }
 
   function loadStep(index, progress = null) {
@@ -783,7 +813,7 @@
       el("action-btn").style.display = "inline-block";
     }
     updateHintButton(data);
-    (isButtons ? answerButtons.querySelector("button") : isSelection ? answerSelect : isScale ? answerScale : isMultilineAnswer ? answerTextarea : answerInput)?.focus();
+    focusWithoutScroll(isButtons ? answerButtons.querySelector("button") : isSelection ? answerSelect : isScale ? answerScale : isMultilineAnswer ? answerTextarea : answerInput);
 
     if (progress) {
       const answerField = getAnswerField(data);
@@ -791,7 +821,7 @@
         answerField.value = progress.draft;
         if (isScale) el("scale-value").textContent = answerScale.value;
       }
-      if (currentHintCount) showHints(hints.slice(0, currentHintCount));
+      if (currentHintCount) showHints(hints.slice(0, currentHintCount), false);
 
       if (currentPageCompleted && answerField) {
         answerField.disabled = true;
@@ -803,7 +833,7 @@
         el("action-btn").style.display = "none";
         el("next-btn").textContent = (index === surveyPages.length - 1) ? "Abschließen & Absenden ✔" : "Weiter zur nächsten Seite ➔";
         el("next-btn").style.display = "block";
-        el("next-btn").focus();
+        focusWithoutScroll(el("next-btn"));
       } else if (currentAttempts[currentAttempts.length - 1]?.correct === false) {
         el("feedback-box").textContent = "❌ Das ist leider nicht richtig. Versuche es noch einmal!";
         el("feedback-box").className = "feedback error";
@@ -811,6 +841,7 @@
       }
     }
     saveProgress();
+    scrollToTop();
   }
 
   function recordStepResult(finalVal, isCorrect) {
@@ -1023,7 +1054,8 @@
 
     el("auth-check").style.display = "none";
     el("login-screen").style.display = "block";
-    el("user-id").focus();
+    focusWithoutScroll(el("user-id"));
+    scrollToTop();
   }
 
   el("login-form").addEventListener("submit", e => {
@@ -1069,7 +1101,8 @@
       el("action-btn").style.display = "none";
       el("next-btn").textContent = (currentStep === surveyPages.length - 1) ? "Abschließen & Absenden ✔" : "Weiter zur nächsten Seite ➔";
       el("next-btn").style.display = "block";
-      el("next-btn").focus();
+      focusWithoutScroll(el("next-btn"));
+      revealMessages();
     } else {
       el("feedback-box").textContent = "❌ Das ist leider nicht richtig. Versuche es noch einmal!";
       el("feedback-box").className = "feedback error";
@@ -1106,6 +1139,7 @@
     el("step-percent").textContent = "100%";
     el("survey-container").style.display = "none";
     el("end-screen").style.display = "block";
+    scrollToTop();
     const statusEl = el("submit-status");
     statusEl.className = "status-box status-sending";
     statusEl.textContent = "Abschlussdaten werden übermittelt...";
